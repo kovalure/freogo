@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Доска объявлений</title>
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('bb.theme'))==='light'?'light':'dark'}catch{}</script>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#181c28;--line:#2a3042;--text:#e6e8ee;--mute:#8d94a8;--lamp:#f0b45b;--off:#3a4156;--hov:#1e2333;--sel:#262d42;--sunk:#0c0f17;--dlg:#141824;--warn:#e5766b;--cph:#5fd3a0;--clk:#74b4ff}
+:root[data-theme=light]{color-scheme:light;--bg:#f3f4f8;--panel:#fff;--line:#d9dce6;--text:#1c2030;--mute:#5d657a;--lamp:#b36a00;--off:#c3c8d6;--hov:#eceef5;--sel:#e2e6f2;--sunk:#eceef4;--dlg:#fff;--warn:#c4372c;--cph:#12805a;--clk:#1a5fc2}
+[data-theme=light] .btn.main{color:#fff}[data-theme=light] dialog::backdrop{background:rgba(30,35,50,.45)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header,.bar,main{max-width:1100px;margin:0 auto;padding:14px 20px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:1.3rem;font-weight:650;letter-spacing:-.01em}
+.tg{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}@media(hover:hover){h1.tg:hover{color:var(--lamp)}.lamp.tg:hover{filter:brightness(1.35)}}
+.lamp{width:12px;height:12px;border-radius:50%;background:var(--off);flex:none}
+.lamp.g{background:#4cc38a;box-shadow:0 0 12px 3px rgba(76,195,138,.45)}
+.lamp.r{background:#e5534b;box-shadow:0 0 12px 3px rgba(229,83,75,.45)}
+.lamp.y{background:var(--lamp);box-shadow:0 0 12px 3px rgba(240,180,91,.45)}
+.btn.on{border-color:var(--lamp);color:var(--lamp)}
+#bMine{margin-left:auto}#bFav{padding:7px 12px}#bNew,#bSet{padding:7px 13px;font-size:1.1rem;line-height:1.2}
+#sw{order:9;flex:1 1 100%;display:flex;gap:6px;min-width:0}#q{flex:1;width:auto;min-width:0}#bQ{flex:none;padding:7px 12px}#bM{flex:none;padding:7px 10px;min-width:3em;font-weight:600}.bar{padding-top:0}
+@media(min-width:900px){#sw{order:0;flex:1 1 0;min-width:140px}header,.bar,main{max-width:1600px}header select{width:auto;max-width:200px}.bar:not(:has(>:not([hidden]))){display:none}}
+.bar{flex-wrap:nowrap}#bAll{flex:1 1 100%}.bar:has(#bAll:not([hidden])){flex-wrap:wrap}
+.bar select{flex:1 1 0;min-width:0;text-overflow:ellipsis}#bView{flex:none;white-space:nowrap}
+@media(max-width:600px){header{gap:8px;padding:12px}h1{font-size:1.05rem}.bar{gap:6px;padding-left:12px;padding-right:12px}.bar select,#bView{padding:9px 8px;font-size:.95rem}}
+.warn{color:var(--warn)}.xp{grid-column:1/-1}.tile.open{border-color:var(--lamp)}
+.ph img{cursor:zoom-in}.ph.z{grid-template-columns:1fr}.ph.z img:not(.zm){display:none}.ph.z img.zm{cursor:zoom-out;object-fit:contain}#fprev img{cursor:default}
+#status{color:var(--mute);font-size:.85rem}#status:empty{display:none}
+.bar{display:flex;gap:10px;flex-wrap:wrap}
+input,textarea,select,.btn{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+input,textarea,select{width:100%}
+.bar input{flex:1;min-width:180px;width:auto}.bar select{width:auto}
+.btn{cursor:pointer;background:transparent;width:auto}
+.btn.main{background:var(--lamp);border-color:var(--lamp);color:#1a1405;font-weight:600}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+#list{display:flex;gap:14px;align-items:flex-start}.mc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:14px}
+#lx{display:grid}#lx:not(:empty){margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.top,.tr{display:flow-root}.top .price,.tr .price{float:right;margin-left:10px} /* цена слева от текста: вторая строка заголовка идёт во всю ширину */
+.card h2{margin:0;font-size:1.1rem;overflow-wrap:anywhere}
+.price{color:var(--lamp);font-weight:600;white-space:nowrap}
+.meta,.noph{color:var(--mute);font-size:.85rem}
+.card p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--sunk);border-radius:6px}
+.noph{display:grid;place-items:center;aspect-ratio:4/3;background:var(--sunk);border-radius:6px;text-align:center}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:.92rem;overflow-wrap:anywhere}
+.empty{color:var(--mute);grid-column:1/-1}
+dialog{background:var(--dlg);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(520px,94vw);padding:20px}
+dialog::backdrop{background:rgba(5,7,12,.7)}
+dialog h3{margin:0 0 12px}
+label{display:block;margin-bottom:10px;color:var(--mute);font-size:.9rem}
+label>*{margin-top:4px;color:var(--text)}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.hint{color:var(--mute);font-size:.85rem} #bn{margin-bottom:12px}#bn[hidden]{display:none}#bn .bi{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;margin-bottom:6px;border:1px solid var(--warn);border-radius:10px;background:var(--panel);color:var(--warn);font-size:.92rem}#bn .bi span{flex:1}#bn .bx{background:none;border:0;color:inherit;cursor:pointer;font:inherit;padding:0 4px}
+.tile{cursor:pointer;color:var(--text);font:inherit;text-align:left}.tile{padding:12px 10px}
+.tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--sunk);border-radius:6px;pointer-events:none}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.btn.sm{padding:3px 10px;font-size:.85rem}
+#split{display:none;grid-template-columns:minmax(300px,2fr) 3fr;gap:14px;align-items:start}
+.tbl #split{display:grid}.tbl #list,.tbl #lx{display:none}
+#tw,#pn{max-height:calc(100vh - 150px);overflow:auto}#pn{position:sticky;top:14px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--panel);z-index:1}
+th button{all:unset;cursor:pointer;font-weight:600;white-space:nowrap}
+td.p{color:var(--lamp);white-space:nowrap}td.d{color:var(--mute);white-space:nowrap;font-size:.85rem}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--hov)}tbody tr.sel{background:var(--sel);box-shadow:inset 3px 0 var(--lamp)}
+a.au{all:unset;cursor:pointer;color:var(--lamp);font-size:.85rem;text-decoration:underline;text-underline-offset:2px}a.au:hover{filter:brightness(1.2)}
+.acts{margin-left:auto}
+.cts{padding:8px 10px;background:var(--sunk);border:1px solid var(--line);border-radius:8px;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}
+.cts a{text-decoration:none}.cts a:hover{text-decoration:underline}.cts .cp{color:var(--cph)}.cts .cl{color:var(--clk)}
+details.ri{margin:8px 0}details.ri summary{cursor:pointer;color:var(--mute);font-size:.9rem}
+/* плавающие окна объявлений */
+#wins{position:fixed;inset:0;z-index:50;pointer-events:none}
+.win{position:fixed;pointer-events:auto;display:flex;flex-direction:column;width:min(420px,94vw);min-width:280px;min-height:140px;max-width:96vw;max-height:calc(100vh - 16px);resize:both;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4)}
+.wh{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 14px;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid var(--line);background:var(--sunk)}.wh.dr{cursor:grabbing}
+.wh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem;font-weight:500;color:var(--mute)}
+.wx{all:unset;cursor:pointer;flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--mute);font-size:1rem;line-height:1}.wx:hover{background:var(--hov);color:var(--text)}.wx:focus-visible,.star:focus-visible,a.au:focus-visible{outline:2px solid var(--lamp)}
+.wb{flex:1;min-height:0;overflow:auto}.win .card{border:0;border-radius:0;background:transparent}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.star{all:unset;cursor:pointer;flex:none;font-size:1.3rem;line-height:1;padding:2px 4px;border-radius:6px;color:var(--mute)}.star:hover,.star.on{color:var(--lamp)}
+.cb{position:relative}.cb input{width:100%;min-width:0;text-overflow:ellipsis}
+header .cb{flex:none;width:170px}.bar .cb{flex:1 1 0;min-width:0}
+@media(max-width:600px){.bar .cb input{padding:9px 8px;font-size:.95rem}}
+#rgl{position:absolute;z-index:60;left:0;top:calc(100% + 4px);min-width:100%;width:max-content;max-width:min(320px,90vw);max-height:260px;overflow:auto;margin:0;padding:4px;list-style:none;background:var(--dlg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.bar .cb #rgl{left:auto;right:0}#rgl[hidden]{display:none}
+#rgl li{padding:7px 10px;border-radius:6px;cursor:pointer;overflow-wrap:anywhere}#rgl li:hover,#rgl li.act{background:var(--hov)}#rgl li.cur{color:var(--lamp)}#rgl li.no{color:var(--mute);cursor:default}
+#mt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}#mt[hidden]{display:none}
+@media(max-width:600px){main{padding-left:12px;padding-right:12px}}
+#list.grid{flex-direction:column;gap:10px;align-items:stretch}.mr{display:flex;gap:10px;align-items:flex-start}#list.grid .mc{gap:10px}
+.gt{padding:0;gap:0;overflow:hidden;cursor:pointer;min-width:0}.gt.open{border-color:var(--lamp)}
+.gt .gp,.gt .noph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0;background:var(--sunk)}
+.gb{display:flex;flex-direction:column;gap:3px;padding:10px 10px 12px;flex:1;min-width:0}
+.gtr{display:flex;gap:4px;justify-content:space-between;align-items:flex-start}
+.gtt{min-width:0;font-weight:650;line-height:1.3;font-size:.95rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:6px}.pr .price{min-width:0;overflow:hidden;text-overflow:ellipsis}.pr .star{margin-left:auto}.gb .star,.tile .pr .star{font-size:1.15rem;padding:0 2px}
+.th,.tile .th,td .th{display:block;flex:none;width:32px;height:24px;aspect-ratio:auto;object-fit:cover;border-radius:6px;background:var(--sunk)}
+.tr .th{float:left;margin-right:8px}
+.tt{display:flex;align-items:center;gap:8px}.tt>span:last-child{min-width:0;overflow-wrap:anywhere}
+.ph img,.tile img,.gt .gp,.th,.tile .th,td .th{background:var(--hov)}
+.gtt{font-weight:400}.gtt strong,.tile strong{font-weight:650}
+.gr{display:flex;align-items:baseline;gap:6px;min-width:0}.gr .rg{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gr .ag{flex:none;margin-left:auto;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <span class="lamp tg" id="lamp" title="Сменить тему"></span>
+  <h1 class="tg" id="cnt" role="button" tabindex="0" title="Сменить тему"></h1>
+  <span id="status"></span>
+  <div id="sw"><input id="q" type="search" enterkeyhint="search" placeholder="Поиск по названию: слова через пробел или запятую (Enter)"><button class="btn" id="bM" type="button"></button><button class="btn" id="bQ" type="button" title="Найти" aria-label="Найти">🔍</button></div>
+  <button class="btn" id="bMine" title="Мои объявления">МОИ</button>
+  <button class="btn" id="bFav" title="Избранное" aria-label="Избранное">★</button>
+  <button class="btn main" id="bNew" title="Новое объявление" aria-label="Новое объявление">+</button>
+  <button class="btn" id="bSet" title="Сеть и данные" aria-label="Сеть и данные">⚙</button>
+</header>
+<div class="bar">
+  <select id="ct"></select>
+  <div class="cb" id="rgw"><input id="rg" type="text" placeholder="Все регионы" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="rgl" aria-label="Регион"><ul id="rgl" role="listbox" hidden></ul></div>
+  <button class="btn" id="bAll" hidden></button>
+  <button class="btn" id="bView"></button>
+</div>
+<main><div id="bn" hidden></div><div id="mt" hidden><button class="btn" id="bMExp" title="Сохранить все мои объявления вместе с фото в JSON-файл">⬇ Экспорт</button><button class="btn" id="bMImp" title="Добавить объявления из JSON-файла к уже существующим">⬆ Импорт</button><input id="mImp" type="file" accept=".json,application/json" hidden><span class="hint">Экспорт сохраняет архив с фото. Импорт добавляет объявления к имеющимся: принимает свой экспорт и простой JSON из другого приложения (поле format: «горизонтальная» 600×400 или «вертикальная» 400×600; картинки по ссылкам загружаются и сжимаются).</span></div><div id="list"></div><div id="lx"></div><div id="split"><div id="tw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><aside id="pn"></aside></div></main>
+
+<dialog id="dNew">
+  <form id="f">
+    <h3 id="dTitle">Новое объявление</h3>
+    <label>Раздел<select name="cat" id="catSel"></select></label>
+    <label>Заголовок<input name="title" maxlength="80" required></label>
+    <label>Цена<input name="price" maxlength="30" placeholder="например, 500 грн или обмен"></label>
+    <label>Описание<textarea name="desc" rows="4" maxlength="1200"></textarea></label>
+    <label>Фото (до 3): обрежутся до 600×400 или 400×600 (кнопка на превью) и сожмутся автоматически. Можно вставить из буфера (Ctrl+V)<input type="file" id="fphoto" accept="image/*" multiple></label>
+    <div id="fprev" class="ph" style="margin-bottom:10px"></div>
+    <label>Контакт<input name="contact" maxlength="80" required placeholder="телефон, @ник или почта"></label>
+    <label>Регион<input name="region" maxlength="40" placeholder="город или район"></label>
+    <label>Срок показа<select name="ttl"><option value="7">7 дней</option><option value="30" selected>30 дней</option></select></label>
+    <div class="row">
+      <button type="button" class="btn" onclick="$('#dNew').close()">Отмена</button>
+      <button class="btn main" id="pub">Опубликовать</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="wins"></div>
+
+<dialog id="dSet">
+  <h3>Сеть и данные</h3>
+  <div class="row" style="justify-content:flex-start;margin:0 0 10px"><button type="button" class="btn" id="bTheme"></button><button type="button" class="btn" id="bLang"></button></div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="thT" style="width:auto;margin:0">Мини-фото в таблице (компьютер)</label>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="thM" style="width:auto;margin:0">Мини-фото в компактном списке (телефон)</label>
+  <label>Релеи: адреса relay.php, по одному в строке<textarea id="relays" rows="3" placeholder="https://example.com/board/relay.php"></textarea></label>
+  <details class="ri"><summary>Добавить релеи из ссылки или списка</summary>
+    <label>Вставьте ссылку-приглашение (с ?relay=…) или адреса релеев<textarea id="relImp" rows="3" placeholder="https://example.com/board/?relay=…"></textarea></label>
+    <div class="row"><button type="button" class="btn" id="bRelAdd">Добавить недостающие</button></div>
+  </details>
+  <div class="row"><button type="button" class="btn" id="bRelDef">Добавить стартовые релеи</button></div>
+  <div id="rst" class="hint" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+  <p class="hint">Каждое объявление и фото хранятся на 2 релеях из списка (по хешу), поэтому нагрузка делится поровну. Читаются все релеи, значит список должен быть одинаковым у всех. Поделитесь им ссылкой. Если добавить или убрать адрес, ваши объявления переедут сами.</p>
+  <div class="row"><button class="btn" id="bLink">Копировать ссылку со списком релеев</button></div>
+  <div class="row">
+    <button class="btn" id="bExp">Скачать копию базы</button>
+    <label class="btn" style="margin:0;color:var(--text)">Загрузить копию<input id="imp" type="file" accept=".json" hidden></label>
+  </div>
+  <label>Ваш открытый ключ (отправьте его модераторам или друзьям)<input id="mypk" readonly></label>
+  <div class="row">
+    <button class="btn" id="bKeyExp">Сохранить ключ в файл</button>
+    <label class="btn" style="margin:0;color:var(--text)">Восстановить ключ<input id="keyImp" type="file" accept=".json" hidden></label>
+  </div>
+  <p class="hint">Файл ключа секретный: с ним можно публиковать от вашего имени. Храните его в надёжном месте.</p>
+  <label>Доверенные модераторы (открытые ключи, по одному в строке)<textarea id="mods" rows="3"></textarea></label>
+  <div class="row">
+    <button class="btn" onclick="$('#dSet').close()">Закрыть</button>
+    <button class="btn main" id="bSave">Сохранить</button>
+  </div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s), DAY=864e5, BITS=16;
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x==='class'?e.className=a[x]:x.startsWith('on')?e[x]=a[x]:e.setAttribute(x,a[x]);e.append(...k);return e};
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let lang=ls.get('bb.lang','ru');if(lang!=='en')lang='ru'; // язык интерфейса: ru / en
+const EN={"Электроника": "Electronics", "Инструменты": "Tools", "Дом и быт": "Home & household", "Одежда": "Clothing", "Транспорт": "Vehicles", "Продукты": "Food", "Недвижимость": "Real estate", "Услуги": "Services", "Работа": "Jobs", "Отдам даром": "Free stuff", "Обмен": "Swap", "Знакомства": "Dating", "Разное": "Miscellaneous", "мин": "min", "ч": "h", "дн.": "d", "назад": "ago", "И": "AND", "ИЛИ": "OR", "Объявление должно содержать все слова из поиска. Нажмите: достаточно любого слова (ИЛИ)": "An ad must contain all search words. Tap: any word is enough (OR)", "Достаточно любого слова из поиска. Нажмите: нужны все слова сразу (И)": "Any search word is enough. Tap: all words are required (AND)", "Релеи не добавлены (⚙)": "No relays added (⚙)", "Релеи на связи:": "Relays online:", "из": "of", "Объяв:": "Ads:", "Загрузка…": "Loading…", "МОИ": "MY", "Мои объявления. Пропало с доски:": "My ads. Missing from the board:", ", заблокировано релеем:": ", blocked by relay:", "Мои объявления": "My ads", "фото недоступно": "photo unavailable", "Нет фото": "No photo", "Закрыть": "Close", "Убрать из избранного": "Remove from favorites", "В избранное": "Add to favorites", "Истекло": "Expired", "Нет на доске": "Not on the board", ": показана сохранённая копия.": ": showing the saved copy.", "⚠ Жалоб:": "⚠ Reports:", ". Будьте осторожны.": ". Be careful.", "Все объявления автора": "All ads by this author", "Изменить": "Edit", "Удалить": "Delete", "Вы пожаловались": "You reported this", "Пожаловаться": "Report", "Скрыть": "Hide", "Блок автора": "Ban author", "На доске": "On the board", "Пропало": "Missing", "Заблокировано": "Blocked", "Скрыто": "Hidden", "Снято": "Taken down", "по жалобам пользователей": "due to user reports", "модератором релея": "by the relay moderator", "вместе с блокировкой ключа автора": "together with the author’s key ban", "Удалено с релея": "Removed from relay", ". Повторно оно не принимается": ". It will not be accepted again", "Релей": "Relay", "ранее удалял объявление с таким же текстом": "previously removed an ad with the same text", ". Измените название, описание или контакт": ". Change the title, description or contact", "ранее удалял объявление с таким фото": "previously removed an ad with the same photo", ". Замените фото": ". Replace the photo", ": фото в списке запрещённых. Замените фото": ": the photo is on the banned list. Replace the photo", ": на объявление набралось слишком много жалоб": ": the ad has received too many reports", "отклонил текст: в нём запрещённые слова": "rejected the text: it contains banned words", "Ключ заблокирован на релее": "Key is blocked on relay", "до": "until", ". Новые объявления он не принимает": ". It does not accept new ads", "не принимает это объявление": "does not accept this ad", ": достигнут лимит ваших объявлений": ": your ad limit has been reached", "⛔ Ваш ключ заблокирован на релее": "⛔ Your key is blocked on relay", ". Новые объявления этот релей не принимает.": ". This relay does not accept new ads.", "Удалено ваших объявлений:": "Your ads removed:", "⚠ Релей": "⚠ Relay", "удалил ваших объявлений:": "removed your ads:", ". После": ". After", "удалений ключ блокируется.": "removals the key is blocked.", "Опубликовать снова все пропавшие (": "Republish all missing (", "Карточки": "Cards", "Таблица": "Table", "Подробно": "Detailed", "Компактно": "Compact", "Показать ещё": "Show more", "В избранном пусто: нажмите ☆ в открытом объявлении.": "No favorites yet: tap ☆ in an open ad.", "Архив пуст: здесь появятся все ваши объявления.": "The archive is empty: all your ads will appear here.", "У этого автора нет объявлений на доске.": "This author has no ads on the board.", "Пока пусто. Опубликуйте объявление или подключите релей в разделе «Сеть и данные».": "Nothing here yet. Publish an ad or connect a relay in “Network and data”.", "Название": "Title", "Цена": "Price", "Статус": "Status", "Дата": "Date", "Выберите объявление слева: подробности появятся здесь.": "Select an ad on the left: details will appear here.", ", жалоб:": ", reports:", "Снять": "Take down", "Опубликовать снова": "Republish", "Публикую, считаю защиту от спама…": "Publishing, computing spam protection…", "Изменить и опубликовать": "Edit and publish", "Из архива": "Remove from archive", "Убрать из архива? Восстановить будет нельзя.": "Remove from the archive? This cannot be undone.", "Опубликовать снова объявлений:": "Republish ads:", "Публикую": "Publishing", "Загружаю картинки по ссылкам…": "Downloading images from links…", "Сменить ориентацию обрезки": "Change crop orientation", "Не удалось обработать фото": "Could not process the photo", "Не удалось обработать файл:": "Could not process the file:", "изображение из буфера": "image from clipboard", "Уже 3 фото. Удалите лишнее (×), чтобы вставить новое": "Already 3 photos. Remove one (×) to paste a new one", "Пожаловаться на это объявление? Оно исчезнет у всех, когда пожалуются": "Report this ad? It will disappear for everyone once", "человек.": "people report it.", "Отправляю жалобу, считаю защиту от спама…": "Sending the report, computing spam protection…", "Удалить это объявление?": "Delete this ad?", "Изменить объявление": "Edit ad", "Новое объявление": "New ad", "Считаю защиту от спама…": "Computing spam protection…", "Не удалось опубликовать": "Could not publish", "Опубликовать": "Publish", "Включить тёмную тему": "Switch to dark theme", "Включить светлую тему": "Switch to light theme", "Язык интерфейса": "Interface language", "Новых адресов релеев не найдено": "No new relay addresses found", "Добавлено в список:": "Added to the list:", ". Нажмите «Сохранить».": ". Press “Save”.", "Все стартовые релеи уже в списке": "All starter relays are already in the list", "Стартовый список пуст": "The starter list is empty", "Скопировано": "Copied", "Ссылка:": "Link:", "Заменить текущий ключ загруженным?": "Replace the current key with the uploaded one?", "Это не файл ключа": "This is not a key file", "Добавлено объявлений:": "Ads added:", "Не удалось прочитать файл": "Could not read the file", "Все регионы": "All regions", "Нет такого региона": "No such region", "Архив пуст: экспортировать нечего": "The archive is empty: nothing to export", "Фото": "Photo", "Файл сохранён, но фото, которые не удалось получить (нет на устройстве и на релеях):": "File saved, but some photos could not be retrieved (not on the device or on relays):", "Не удалось создать файл": "Could not create the file", "Импорт": "Import", "Импорт…": "Importing…", "Уже были в архиве:": "Already in the archive:", "Пропущено из-за ошибок в файле:": "Skipped because of errors in the file:", "Фото, которые не удалось добавить:": "Photos that could not be added:", "(объявления добавлены без них)": "(the ads were added without them)", "Ссылок, которые не удалось загрузить как фото (сайт не отдаёт файл или недоступен):": "Links that could not be loaded as photos (the site does not serve the file or is unavailable):", ". Они остались ссылками.": ". They were kept as links.", "Они в архиве: чтобы вернуть на доску, нажмите «Опубликовать снова».": "They are in the archive: to put them back on the board, press “Republish”.", "Не удалось прочитать файл: нужен JSON с массивом объявлений": "Could not read the file: a JSON array of ads is required", "Нужен защищённый адрес: откройте страницу по https:// или через localhost.": "A secure address is required: open the page via https:// or localhost.", "Все разделы": "All categories", "Ссылка предлагает добавить релеи:": "The link suggests adding these relays:", "Добавляйте только те, которым доверяете. Добавить?": "Only add relays you trust. Add them?", "30 дней": "30 days", "7 дней": "7 days", "Ваш открытый ключ (отправьте его модераторам или друзьям)": "Your public key (send it to moderators or friends)", "Восстановить ключ": "Restore key", "Вставьте ссылку-приглашение (с ?relay=…) или адреса релеев": "Paste an invitation link (with ?relay=…) or relay addresses", "Добавить недостающие": "Add missing ones", "Добавить объявления из JSON-файла к уже существующим": "Add ads from a JSON file to the existing ones", "Добавить релеи из ссылки или списка": "Add relays from a link or list", "Добавить стартовые релеи": "Add starter relays", "Доверенные модераторы (открытые ключи, по одному в строке)": "Trusted moderators (public keys, one per line)", "Заголовок": "Title", "Загрузить копию": "Restore backup", "Избранное": "Favorites", "Каждое объявление и фото хранятся на 2 релеях из списка (по хешу), поэтому нагрузка делится поровну. Читаются все релеи, значит список должен быть одинаковым у всех. Поделитесь им ссылкой. Если добавить или убрать адрес, ваши объявления переедут сами.": "Each ad and photo is stored on 2 relays from the list (by hash), so the load is shared evenly. All relays are read, so everyone must have the same list. Share it as a link. If you add or remove an address, your ads will move on their own.", "Контакт": "Contact", "Копировать ссылку со списком релеев": "Copy link with the relay list", "Мини-фото в компактном списке (телефон)": "Thumbnails in the compact list (phone)", "Мини-фото в таблице (компьютер)": "Thumbnails in the table (computer)", "Найти": "Search", "Описание": "Description", "Отмена": "Cancel", "Поиск по названию: слова через пробел или запятую (Enter)": "Search by title: words separated by space or comma (Enter)", "Раздел": "Category", "Регион": "Region", "Релеи: адреса relay.php, по одному в строке": "Relays: relay.php addresses, one per line", "Сеть и данные": "Network and data", "Скачать копию базы": "Download database backup", "Сменить тему": "Switch theme", "Сохранить": "Save", "Сохранить все мои объявления вместе с фото в JSON-файл": "Save all my ads with photos to a JSON file", "Сохранить ключ в файл": "Save key to file", "Срок показа": "Display period", "Файл ключа секретный: с ним можно публиковать от вашего имени. Храните его в надёжном месте.": "The key file is secret: with it anyone can publish in your name. Keep it in a safe place.", "Фото (до 3): обрежутся до 600×400 или 400×600 (кнопка на превью) и сожмутся автоматически. Можно вставить из буфера (Ctrl+V)": "Photos (up to 3): they will be cropped to 600×400 or 400×600 (button on the preview) and compressed automatically. You can paste from the clipboard (Ctrl+V)", "Экспорт сохраняет архив с фото. Импорт добавляет объявления к имеющимся: принимает свой экспорт и простой JSON из другого приложения (поле format: «горизонтальная» 600×400 или «вертикальная» 400×600; картинки по ссылкам загружаются и сжимаются).": "Export saves the archive with photos. Import adds ads to the existing ones: it accepts your own export and simple JSON from another app (field format: “horizontal” 600×400 or “vertical” 400×600; images from links are downloaded and compressed).", "город или район": "city or district", "например, 500 грн или обмен": "e.g. 500 UAH or swap", "телефон, @ник или почта": "phone, @nick or email", "⬆ Импорт": "⬆ Import", "⬇ Экспорт": "⬇ Export", "Доска объявлений": "Classifieds board"};
+const _=s=>{if(lang!=='en'||typeof s!=='string')return s;const v=EN[s];if(v!==undefined)return v;const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),w=EN[m[2]];return w!==undefined?m[1]+w+m[3]:s}; // перевод: исходные строки русские, на английский заменяются по словарю
+const DFL=(()=>{const c={};return()=>c[lang]||(c[lang]=new Intl.DateTimeFormat(lang==='en'?'en-GB':'ru',{day:'2-digit',month:'2-digit'}))})();
+const enc=new TextEncoder(),b64=u=>btoa(String.fromCharCode(...u)),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+const hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
+const bits=u=>{let n=0;for(const x of u){if(!x){n+=8;continue}return n+Math.clz32(x)-24}return n};
+const EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'};
+let MC=null,dirty=false,lastSig='',rrT=0,selRow=null,rowEls=new Map(),nrAll=null,nrC=[];const KC=new Map(); // кеши: модераторы, «есть что сохранять», подпись последней отрисовки, выбранная строка, ключи авторов
+const RC=new Intl.Collator('ru',{sensitivity:'base'}),TC=new Intl.Collator('ru',{numeric:true,sensitivity:'base'}); // создаются один раз
+
+const CATS=['Электроника','Инструменты','Дом и быт','Одежда','Транспорт','Продукты','Недвижимость','Услуги','Работа','Отдам даром','Обмен','Знакомства','Разное'];
+let dbp;const idb=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('bb',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{const d=r.result;d.onclose=d.onversionchange=()=>{dbp=null;d.close()};res(d)};r.onerror=()=>{dbp=null;rej(r.error)}}));
+const kvGet=async k=>{try{const d=await idb();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch{}};
+const kvSet=async(k,v)=>{try{const d=await idb();await new Promise(r=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=r;t.onerror=r})}catch{}};
+// Стартовый список релеев: подставляется при первом запуске, дальше пользователь управляет списком сам.
+// ВПИШИТЕ сюда реальные адреса relay.php (https://…/relay.php):
+const DEFAULT_RELAYS=[
+  // 'https://relay1.example.com/board/relay.php',
+  // 'https://relay2.example.org/board/relay.php',
+  // 'https://relay3.example.net/board/relay.php',
+];
+const relUrl=u=>{try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:null}catch{return null}};
+function relaysIn(t){ // достаёт адреса релеев из текста: из ссылок-приглашений берёт параметры relay=, остальные адреса — как есть
+  const out=[];
+  for(const m of String(t).match(/https?:\/\/[^\s"'<>]+/gi)||[]){
+    let u;try{u=new URL(m)}catch{continue}
+    const q=u.searchParams.getAll('relay');
+    for(const r of q.length?q:[m]){const v=relUrl(r);if(v)out.push(v)}
+  }
+  return[...new Set(out)];
+}
+const AUQ=/^[A-Za-z0-9+\/]{40,}={0,2}$/; // открытый ключ в строке поиска = фильтр по автору
+let regSel='',rgs=[],rgSig='',rq='',ai=-1,qa='',qm='and';
+// Фильтр: раздел, регион и слова поиска запоминаются в IndexedDB и уходят на релеи: с релеев качаются только подходящие объявления.
+// NFk/NFo/NFq: ключ, разобранный вид и строка запроса «сетевого» фильтра (то, по чему сейчас идёт подкачка); FLT: что сохранять
+let RGX=[],rgxV=0,nrV=-1,nrS=null,NFk=null,NFo=null,NFq='',FLT={ct:'',rg:'',q:''},ready=false,cntN=null,again=false;const DONE=new Set();
+let BLK={g:{},b:{}},RJN=[]; // BLK.g: id моего объявления -> почему релей его не принимает / удалил; BLK.b: релей -> {u: ключ заблокирован до (сек), n: удалено моих объявлений, m: после скольких блокировка}; RJN: свежие отказы для баннера
+const nz=s=>String(s??'').trim().toLowerCase().replace(/ё/g,'е'); // та же нормализация, что ixn() в relay.php
+const terms=q=>[...new Set(nz(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(w=>w.slice(0,40)))].slice(0,6).sort(); // слова через любой разделитель, не больше 6
+const tm=(s,T)=>!T.length||(qm==='and'?T.every(w=>s.includes(w)):T.some(w=>s.includes(w))); // s уже нормализовано
+const tn=x=>x.tn??(x.tn=nz(x.o.title));
+const saveFlt=()=>kvSet('flt',{ct:FLT.ct,rg:FLT.rg,q:FLT.q,m:qm});
+const syncM=()=>{const b=$('#bM');b.textContent=qm==='and'?_('И'):_('ИЛИ');b.classList.toggle('on',qm==='or');b.title=qm==='and'?_('Объявление должно содержать все слова из поиска. Нажмите: достаточно любого слова (ИЛИ)'):_('Достаточно любого слова из поиска. Нажмите: нужны все слова сразу (И)')};
+const rgIn=$('#rg'),rgUl=$('#rgl');
+let fav=[],key,relays=[],busy=false,editing=null,shown=60,view=ls.get('bb.view2','full'),arch=[],pick=null,FL=new Map(),sort=ls.get('bb.sort',{k:'t',d:-1}),dv=ls.get('bb.dv','table'),tab='all',fp=[],rowMap=new Map();
+const recs=new Map(),dead=new Set(),desk=matchMedia('(min-width:900px)'),FLAGS=ls.get('bb.th',30),FBITS=20; // жалоб для скрытия; сложность пропуска для жалобы
+
+async function initKey(){
+  let j=ls.get('bb.key');
+  if(!j){let ed=true,k;try{k=await crypto.subtle.generateKey('Ed25519',true,['sign','verify'])}catch{ed=false;k=await crypto.subtle.generateKey(EC,true,['sign','verify'])}
+    j={priv:await crypto.subtle.exportKey('jwk',k.privateKey),pk:b64(new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey)))};ls.set('bb.key',j)}
+  const ed=j.priv.kty==='OKP';key={pk:j.pk,ed,priv:await crypto.subtle.importKey('jwk',j.priv,ed?'Ed25519':EC,false,['sign'])};
+}
+
+// Запись = {b: строка JSON, s: подпись}. id = sha256(b). Пропуск: BITS нулевых бит в id.
+const F={title:80,price:30,desc:1200,contact:80,region:40};
+async function check(r){
+  try{
+    if(!r||typeof r.b!=='string'||r.b.length>4000||typeof r.s!=='string')return null;
+    const o=JSON.parse(r.b);
+    if(o.v!==1||typeof o.pk!=='string'||!Number.isFinite(o.t)||!(o.ttl>0&&o.ttl<=60))return null;
+    if(o.t>Date.now()+DAY||o.t+o.ttl*DAY<Date.now())return null;
+    if(o.del!==undefined){if(typeof o.del!=='string')return null}
+    else if(o.hide||o.ban){if(![o.hide||[],o.ban||[]].every(a=>Array.isArray(a)&&a.length<=50&&a.every(s=>typeof s==='string'&&s.length<=100)))return null}
+    else if(o.flag!==undefined){if(typeof o.flag!=='string'||o.flag.length>100)return null}
+    else{
+      for(const f in F)if(typeof o[f]!=='string'||o[f].length>F[f])return null;
+      if((o.cat!==undefined&&!CATS.includes(o.cat))||(o.rep!==undefined&&typeof o.rep!=='string')||(o.root!==undefined&&(typeof o.root!=='string'||o.root.length>100))||!o.title.trim()||!Array.isArray(o.img)||o.img.length>3||o.img.some(u=>typeof u!=='string'||u.length>300||!/^https?:\/\//i.test(u))||(o.ph!==undefined&&(!Array.isArray(o.ph)||o.img.length+o.ph.length>3||o.ph.some(x=>typeof x!=='string'||!/^[0-9a-f]{64}$/.test(x)))))return null;
+    }
+    const d=await sha(r.b);if(bits(d)<BITS)return null;
+    {const i0=hex(d);if(recs.has(i0))return{id:i0,dup:true}} // уже есть: подпись проверена раньше
+    const raw=unb64(o.pk),ed=raw.length===32;let pub=KC.get(o.pk);
+    if(!pub){pub=await crypto.subtle.importKey('raw',raw,ed?'Ed25519':EC,false,['verify']);if(KC.size>500)KC.clear();KC.set(o.pk,pub)}
+    if(!await crypto.subtle.verify(ed?'Ed25519':SG,pub,unb64(r.s),enc.encode(r.b)))return null;
+    return{id:hex(d),b:r.b,s:r.s,o,loc:true,pb:[]};
+  }catch{return null}
+}
+function add(x){
+  if(recs.has(x.id))return false;
+  LC=null;
+  if(isAd(x)&&x.o.pk===key.pk)archAdd(x);
+  const k=x.o.del??x.o.rep;if(k!==undefined){dead.add(x.o.pk+':'+k);const t=recs.get(k);if(t&&t.o.pk===x.o.pk)recs.delete(k)}
+  if(x.o.del===undefined&&dead.has(x.o.pk+':'+x.id))return false;
+  recs.set(x.id,x);dirty=true;return true;
+}
+let st;const save=()=>{clearTimeout(st);st=setTimeout(()=>{dirty=false;kvSet('recs',[...recs.values()].map(x=>({i:x.id,b:x.b,s:x.s,loc:x.loc,pb:x.pb})))},500)};
+function prune(){for(const[i,x]of recs)if(x.o.t+x.o.ttl*DAY<Date.now()){recs.delete(i);LC=null;dirty=true}}
+
+async function make(f,need=BITS){
+  const base=JSON.stringify({v:1,pk:key.pk,t:Date.now(),...f}).slice(0,-1);
+  let c=0;
+  for(let n=Math.random()*1e9|0;;n++){
+    const b=base+',"n":'+n+'}',d=await sha(b);
+    if(bits(d)>=need){
+      const s=b64(new Uint8Array(await crypto.subtle.sign(key.ed?'Ed25519':SG,key.priv,enc.encode(b))));
+      return{id:hex(d),b,s,o:JSON.parse(b),loc:true,pb:[]};
+    }
+    if(++c%1500===0)await new Promise(r=>setTimeout(r));
+  }
+}
+
+const ago=(t,s)=>{const m=(Date.now()-t)/6e4,[n,u]=m<60?[m|0,'мин']:m<1440?[m/60|0,'ч']:[m/1440|0,'дн.'];return n+' '+_(u)+(s?'':' '+_('назад'))}; // s: коротко, без «назад» (в плитках)
+const isAd=x=>{const o=x.o;return o.title!==undefined&&o.del===undefined&&!o.hide&&!o.ban&&o.flag===undefined},mods=()=>MC||(MC=ls.get('bb.mods',[])),isMod=()=>mods().includes(key.pk);
+const zbits=id=>{let n=0;for(const c of id){const v=parseInt(c,16);if(!v){n+=4;continue}return n+Math.clz32(v)-28}return n};
+function flags(){ // жалобы: корень объявления -> авторы жалоб (с пропуском FBITS, без забаненных модераторами)
+  const tr=new Set(mods()),ban=new Set(),f=new Map();
+  for(const x of recs.values())if(tr.has(x.o.pk))(x.o.ban||[]).forEach(p=>ban.add(p));
+  for(const x of recs.values()){const o=x.o;if(o.flag===undefined||ban.has(o.pk)||zbits(x.id)<FBITS)continue;let s=f.get(o.flag);if(!s)f.set(o.flag,s=new Set());s.add(o.pk)}
+  return f;
+}
+const cnt=(F,k,pk)=>{const s=F.get(k);return s?s.size-(s.has(pk)?1:0):0},nFlags=(F,x)=>cnt(F,x.o.root??x.id,x.o.pk);
+const fl=x=>{const n=nFlags(FL,x);return n>=Math.ceil(FLAGS/2)?n:0}; // публичный счётчик жалоб только с половины порога
+let LC=null; // кеш live(): сбрасывается при любом изменении recs или списка модераторов
+function live(){ // объявления без скрытых модераторами и сообществом
+  if(LC)return LC;
+  const hid=new Set(),ban=new Set(),tr=new Set(mods());
+  for(const x of recs.values())if(tr.has(x.o.pk)){(x.o.hide||[]).forEach(i=>hid.add(i));(x.o.ban||[]).forEach(p=>ban.add(p))}
+  const F=FL=flags();return LC=[...recs.values()].filter(x=>isAd(x)&&!hid.has(x.id)&&!ban.has(x.o.pk)&&nFlags(F,x)<FLAGS);
+}
+
+function status(){
+  const up=relays.filter(r=>RS[r]?.ok===true).length,bad=relays.some(r=>RS[r]?.ok===false);
+  $('#lamp').className='lamp '+(!relays.length?'y':up?'g':bad?'r':'');
+  $('#lamp').title=!relays.length?_('Релеи не добавлены (⚙)'):_('Релеи на связи: ')+up+_(' из ')+relays.length;
+  $('#cnt').textContent=_('Объяв: ')+(cntN??live().length);$('#status').textContent=busy&&!DONE.has(NFk)?_('Загрузка…'):'';
+  const n=lostList().length,nb=blockedList().length,m=$('#bMine');m.textContent=_('МОИ')+(n+nb?' ⚠'+(n+nb):'');m.classList.toggle('on',tab==='mine');m.title=n+nb?_('Мои объявления. Пропало с доски: ')+n+(nb?_(', заблокировано релеем: ')+nb:''):_('Мои объявления');drawBn();
+  const f=$('#bFav');f.textContent='★'+(fav.length?' '+fav.length:'');f.classList.toggle('on',tab==='fav');
+}
+const open=new Set(),ok=x=>(x.e?'m':'a')+x.id,full=(x,nh)=>x.e?mineCard(x,nh):card(x,nh),xp=x=>{const c=full(x,true);c.classList.add('xp');return c};
+const XC=new Map();
+function xpC(x){ // раскрытая карточка переиспользуется между перерисовками: фото не перезагружаются, масштаб фото не сбрасывается
+  if(x.e||x.off)return xp(x);
+  const k=ok(x),sg=(isFav(x)?1:0)+'|'+fl(x)+'|'+(Date.now()/3e5|0),c=XC.get(k);
+  if(c&&c.s===sg)return c.el;
+  const el=xp(x);XC.delete(k);XC.set(k,{s:sg,el});if(XC.size>30)XC.delete(XC.keys().next().value);return el;
+}
+const photo1=x=>{const o=x.e?x.e.f:x.o,k=o.ph?.[0];return k?(tu.has(k)?{src:tu.get(k)}:iu.has(k)?{src:iu.get(k)}:{'data-h':k,'data-t':1}):o.img?.[0]?{'data-src':o.img[0],referrerpolicy:'no-referrer'}:null}; // первое фото объявления
+const TH={t:!!ls.get('bb.tt',false),m:!!ls.get('bb.tm',false)}; // мини-фото в таблице (ПК) и компактном списке (телефон): по умолчанию выключены
+const thumb=x=>{if(!(desk.matches?TH.t:TH.m))return'';const p=photo1(x);return p?h('img',{...p,class:'th',alt:''}):h('span',{class:'th'})}; // мини-фото со скруглением; без фото — пустая плашка, чтобы строки не прыгали
+const lead=t=>{const m=/^(\S+(?:\s+\S+)?)([\s\S]*)$/.exec(t.trim());return m?[h('strong',{},m[1]),m[2]]:[t]}; // первые 2 слова жирным
+const noImg=i=>i.replaceWith(i.classList.contains('th')?h('span',{class:'th'}):h('span',{class:'noph'},_('фото недоступно')));
+function toggleXp(t,x){ // телефон: раскрыть/свернуть полную карточку под плиткой
+  if(t.classList.contains('gt')){const k=ok(x);if(open.has(k)){open.delete(k);XC.delete(k)}else open.add(k);render();return} // в двухколоночной раскладке карточка встаёт между блоками плиток
+  const nx=t.nextElementSibling,was=nx&&nx.classList.contains('xp');
+  if(was){open.delete(ok(x));nx.remove()}else{open.add(ok(x));const c=xp(x);t.after(c);loadImgs(c)}
+  t.classList.toggle('open',!was);t.setAttribute('aria-expanded',!was);
+}
+const rgAgo=(rg,t)=>h('div',{class:'meta gr'},h('span',{class:'rg'},rg||''),h('span',{class:'ag'},ago(t,true))); // строка «город — время» в плитке: время справа
+const prRow=x=>x.o.price||!x.e?h('div',{class:'pr'},h('span',{class:'price'},x.o.price||''),x.e?'':starBtn(x)):''; // строка «цена — звезда справа», одинаковая в плитках телефона и десктопа
+function tile(x){ // телефон: строка списка с мини-фото, раскрывается под собой; десктоп: карточка с первой фотографией
+  const o=x.o,n=x.e?0:fl(x),on=open.has(ok(x)),dk=desk.matches,p=dk&&!x.e?photo1(x):null,
+    ex=[n?h('span',{class:'warn'},' ⚠'+n):'',x.off?h('span',{class:'warn'},' · '+x.off):'',x.e?h('span',{class:x.st==='lost'||x.st==='hidden'||x.st==='blocked'?'warn':'meta'},' · '+_(SL[x.st])):''];
+  const go=e=>{if(desk.matches)return toggleAd(x);toggleXp(el,x)},
+    el=h('div',{class:'card tile'+(on?' open':''),role:'button',tabindex:0,'aria-expanded':on,onclick:go,onkeydown:e=>{if((e.key==='Enter'||e.key===' ')&&e.target===el){e.preventDefault();go()}}}, // div, а не button: внутри звезда-кнопка
+    p?h('img',{...p,alt:''}):'',
+    h('div',{class:'tr'},dk?'':thumb(x),dk?'':o.price?h('span',{class:'price'},o.price):'',...lead(o.title),...ex),
+    dk?prRow(x):'',
+    dk?rgAgo(x.e?x.e.f.region:o.region,o.t):'');
+  return el;
+}
+function gtile(x){ // телефон, режим «Подробно»: плитка в две колонки — фото, заголовок, цена, регион, время
+  const o=x.o,n=fl(x),on=open.has(ok(x)),p=photo1(x),go=()=>toggleXp(el,x),
+    el=h('div',{class:'card gt'+(on?' open':''),role:'button',tabindex:0,'aria-expanded':on,onclick:go,onkeydown:e=>{if((e.key==='Enter'||e.key===' ')&&e.target===el){e.preventDefault();go()}}},
+      p?h('img',{...p,class:'gp',alt:''}):h('div',{class:'noph'},_('Нет фото')),
+      h('div',{class:'gb'},
+        h('div',{class:'gtr'},h('div',{class:'gtt'},h('span',{},...lead(o.title),n?h('span',{class:'warn'},' ⚠'+n):''))),
+        prRow(x),
+        rgAgo(o.region,o.t),
+        x.off?h('div',{class:'meta warn'},x.off):''));
+  return el;
+}
+const CRE=/(https?:\/\/[^\s,;]+|(?:www\.|t\.me\/|wa\.me\/)[^\s,;]+)|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)|(@\w{3,})|(\+?\d[\d\s().-]{5,}\d)/gi;
+function contacts(t){ // телефоны одним цветом, ники мессенджеров, почта и ссылки другим
+  const out=[];let i=0,m;CRE.lastIndex=0;
+  while((m=CRE.exec(t))){
+    out.push(t.slice(i,m.index));i=m.index+m[0].length;
+    let v=m[0];
+    if(m[1]){const tr=v.match(/[.)]+$/);if(tr){v=v.slice(0,-tr[0].length);i-=tr[0].length}
+      out.push(h('a',{class:'cl',href:/^https?:/i.test(v)?v:'https://'+v,target:'_blank',rel:'noopener noreferrer'},v))}
+    else if(m[2])out.push(h('a',{class:'cl',href:'mailto:'+v},v));
+    else if(m[3])out.push(h('span',{class:'cl'},v));
+    else out.push(h('a',{class:'cp',href:'tel:'+v.replace(/[^\d+]/g,'')},v));
+  }
+  out.push(t.slice(i));return h('div',{class:'cts'},...out);
+}
+// Плавающие окна: не модальные, двигаются за шапку, можно открыть несколько и сравнить
+const WIN=new Map();let zTop=1;
+const front=w=>{w.style.zIndex=++zTop};
+function toggleAd(x){ // десктоп: клик по плитке открывает окно объявления, повторный клик по той же плитке закрывает его
+  const k=rootOf(x),w=WIN.get(k);
+  if(w&&w.isConnected){w.remove();WIN.delete(k);return}
+  openAd(x);
+}
+function openAd(x){
+  const k=rootOf(x),old=WIN.get(k);
+  if(old&&old.isConnected){old.querySelector('.wb').replaceChildren(card(x));front(old);loadImgs(old);return}
+  const n=document.querySelectorAll('.win').length%6,
+    cl=h('button',{class:'wx',type:'button',title:_('Закрыть'),'aria-label':_('Закрыть'),onclick:()=>w.remove()},'✕'),
+    hd=h('div',{class:'wh'},h('b',{},x.o.title),cl),
+    w=h('div',{class:'win',role:'dialog','aria-label':x.o.title},hd,h('div',{class:'wb'},card(x)));
+  w.style.left=Math.max(8,innerWidth-450-n*30)+'px';w.style.top=(70+n*30)+'px';
+  w.onpointerdown=()=>front(w);
+  hd.onpointerdown=e=>{
+    if(e.button!==0||e.target.closest('button'))return;
+    const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;hd.setPointerCapture(e.pointerId);hd.classList.add('dr');
+    hd.onpointermove=m=>{w.style.left=Math.max(80-r.width,Math.min(innerWidth-80,m.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-40,m.clientY-dy))+'px'};
+    hd.onpointerup=hd.onpointercancel=()=>{hd.onpointermove=hd.onpointerup=hd.onpointercancel=null;hd.classList.remove('dr')};
+  };
+  WIN.set(k,w);front(w);$('#wins').append(w);loadImgs(w);
+}
+document.addEventListener('keydown',e=>{ // Esc закрывает верхнее окно
+  if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+  const ws=[...document.querySelectorAll('.win')];if(ws.length)ws.sort((p,q)=>p.style.zIndex-q.style.zIndex).pop().remove();
+});
+
+// Избранное: ключ — корень объявления (не меняется при редактировании); хранится копия записи на случай, если объявление пропадёт с доски
+const rootOf=x=>x.o.root??x.id,isFav=x=>fav.some(e=>e.k===rootOf(x));
+let sf;const saveFav=()=>{clearTimeout(sf);sf=setTimeout(()=>kvSet('fav',fav),300)};
+function toggleFav(x){
+  const k=rootOf(x),i=fav.findIndex(e=>e.k===k);
+  if(i>=0)fav.splice(i,1);else{fav.unshift({k,id:x.id,b:x.b,s:x.s,a:Date.now()});fav.length=Math.min(fav.length,300)}
+  saveFav();const on=i<0;
+  document.querySelectorAll('.star').forEach(b=>{if(b.dataset.k===k){b.classList.toggle('on',on);b.textContent=on?'★':'☆';b.title=on?_('Убрать из избранного'):_('В избранное');b.setAttribute('aria-pressed',on)}});
+  if(tab==='fav')render();else status();
+}
+const starBtn=x=>{const on=isFav(x);return h('button',{type:'button',class:'star'+(on?' on':''),'data-k':rootOf(x),'aria-pressed':on,title:on?_('Убрать из избранного'):_('В избранное'),onclick:e=>{e.stopPropagation();toggleFav(x)}},on?'★':'☆')};
+function favList(all){ // живая версия, если объявление ещё на доске; иначе сохранённая копия. Скрытое модераторами не показываем
+  const by=new Map(all.map(x=>[rootOf(x),x]));let ch=false;
+  const out=fav.map(e=>{
+    const x=by.get(e.k);
+    if(x){if(x.id!==e.id){Object.assign(e,{id:x.id,b:x.b,s:x.s});ch=true}return x}
+    if(recs.has(e.id))return null; // запись известна, но не показана: скрыта модераторами или жалобами
+    try{const o=JSON.parse(e.b);return{id:e.id,b:e.b,s:e.s,o,off:o.t+o.ttl*DAY<Date.now()?_('Истекло'):_('Нет на доске')}}catch{return null}
+  }).filter(Boolean);
+  if(ch)saveFav();return out;
+}
+function card(x,nh){
+  const o=x.o,off=!!x.off,mine=o.pk===key.pk,mod=isMod()&&!mine;
+  const b=(t,f)=>h('button',{class:'btn sm',onclick:e=>{e.currentTarget.closest('.win')?.remove();f()}},t);
+  return h('article',{class:'card'},
+    nh?'':h('div',{class:'top'},o.price?h('span',{class:'price'},o.price):'',h('h2',{},o.title)),
+    h('div',{class:'mrow'},h('div',{class:'meta'},[_(o.cat||'Разное'),o.region,ago(o.t)].filter(Boolean).join(', ')),starBtn(x)),
+    off?h('div',{class:'meta warn'},x.off+_(': показана сохранённая копия.')):'',
+    phs(o),
+    contacts(o.contact),
+    o.desc?h('p',{},o.desc):'',
+    fl(x)?h('div',{class:'meta warn'},_('⚠ Жалоб: ')+fl(x)+_(' из ')+FLAGS+_('. Будьте осторожны.')):'',
+    h('div',{class:'foot'},
+      h('a',{class:'au',tabindex:0,role:'button',onclick:()=>byAuthor(o.pk),onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();byAuthor(o.pk)}}},_('Все объявления автора')),
+      off?'':h('div',{class:'acts'},
+      mine?b(_('Изменить'),()=>openForm(x)):'',mine?b(_('Удалить'),()=>del(x)):'',
+      !mine?(FL.get(o.root??x.id)?.has(key.pk)?h('span',{class:'hint'},_('Вы пожаловались')):b(_('Пожаловаться'),()=>flag(x))):'',
+      mod?b(_('Скрыть'),()=>modAct({hide:[x.id],ban:[]})):'',mod?b(_('Блок автора'),()=>modAct({hide:[],ban:[o.pk]})):'')));
+}
+function byAuthor(pk){ // ключ автора в строку поиска, остальные фильтры сбрасываем
+  tab='all';pick=null;shown=60;$('#ct').value='';regSel='';$('#rg').value='';$('#q').value=qa=pk;
+  render();scrollTo({top:0});
+}
+const isDesk=()=>desk.matches&&(tab==='mine'||dv==='table');
+const pnum=p=>{const m=p.replace(/(\d)[\s\u00a0]+(?=\d)/g,'$1').replace(',','.').match(/\d+(\.\d+)?/);return m?+m[0]:null};
+function sorted(l){ // цены без числа («обмен», «договорная») всегда в конце
+  const{k,d}=sort;
+  if(k==='st'){const R=['lost','hidden','live','expired','rm'];return l.sort((a,b)=>(R.indexOf(a.st)-R.indexOf(b.st))*d)}
+  if(k==='price'){const n=l.map(x=>[x,pnum(x.o.price)]);return n.filter(p=>p[1]!==null).sort((p,q)=>(p[1]-q[1])*d).map(p=>p[0]).concat(n.filter(p=>p[1]===null).map(p=>p[0]))}
+  return l.sort((a,b)=>(k==='t'?a.o.t-b.o.t:TC.compare(a.o.title,b.o.title))*d);
+}
+const SL={live:'На доске',lost:'Пропало',blocked:'Заблокировано',hidden:'Скрыто',expired:'Истекло',rm:'Снято'};
+// Отказы релеев: ответ релея на публикацию (a=put) и его статус (a=st) объясняют, почему объявление пропало, а не «просто пропало»
+const hostOf=R=>{try{return new URL(R).host}catch{return String(R)}},WHY={flags:'по жалобам пользователей',mod:'модератором релея',ban:'вместе с блокировкой ключа автора'},PERM=new Set(['banned','gone','gonefp','gonephoto','blockimg','flagged','censored']);
+const LOC=()=>lang==='en'?'en-GB':'ru',dRu=u=>new Date(u*1000).toLocaleDateString(LOC());
+const blkText=b=>{const R=hostOf(b.R),w=_(WHY[b.w]);switch(b.c){
+  case'gone':return _('Удалено с релея ')+R+(w?' '+w:'')+_('. Повторно оно не принимается');
+  case'gonefp':return _('Релей ')+R+_(' ранее удалял объявление с таким же текстом')+(w?' ('+w+')':'')+_('. Измените название, описание или контакт');
+  case'gonephoto':return _('Релей ')+R+_(' ранее удалял объявление с таким фото')+(w?' ('+w+')':'')+_('. Замените фото');
+  case'blockimg':return _('Релей ')+R+_(': фото в списке запрещённых. Замените фото');
+  case'flagged':return _('Релей ')+R+_(': на объявление набралось слишком много жалоб');
+  case'censored':return _('Релей ')+R+_(' отклонил текст: в нём запрещённые слова');
+  case'banned':return _('Ключ заблокирован на релее ')+R+(b.u?_(' до ')+dRu(b.u):'')+_('. Новые объявления он не принимает');
+  default:return _('Релей ')+R+_(' не принимает это объявление')}};
+const blkOf=e=>{const b=BLK.g[e.id]||BLK.g[e.k];return b&&!(b.c==='banned'&&b.u&&b.u*1000<Date.now())?b:null}; // блокировка по сроку истекла: снова можно публиковать
+let sb;const saveBlk=()=>{clearTimeout(sb);sb=setTimeout(()=>kvSet('blk',BLK),300)};
+function rjAdd(R,x,q){ // релей отказал в моей записи: запоминаем причину и показываем автору
+  if(!isAd(x)||typeof q.r!=='string')return false;
+  const u=Number.isSafeInteger(q.u)?q.u:0;let t;
+  if(PERM.has(q.r)){
+    const b=BLK.g[x.id]={c:q.r,w:WHY[q.w]?q.w:'',u,R,t:Date.now()};t=blkText(b);
+    if(q.r==='banned'){BLK.b[R]={...(BLK.b[R]||{}),u};}
+    saveBlk();
+  }else if(q.r==='quota')t=_('Релей ')+hostOf(R)+_(': достигнут лимит ваших объявлений');
+  else return false;
+  t='«'+x.o.title+'»: '+t;if(!RJN.includes(t)){RJN.push(t);if(RJN.length>5)RJN.shift()}
+  return true;
+}
+function drawBn(){
+  const bn=$('#bn'),L=RJN.map(t=>({t,x:1}));
+  if(tab==='mine')for(const R of relays){const b=BLK.b[R];if(!b)continue;
+    if(b.u&&b.u*1000>Date.now())L.push({t:_('⛔ Ваш ключ заблокирован на релее ')+hostOf(R)+_(' до ')+dRu(b.u)+_('. Новые объявления этот релей не принимает.')+(b.n?_(' Удалено ваших объявлений: ')+b.n+'.':'')});
+    else if(b.n)L.push({t:_('⚠ Релей ')+hostOf(R)+_(' удалил ваших объявлений: ')+b.n+(b.m?_('. После ')+b.m+_(' удалений ключ блокируется.'):'.')})}
+  const sg=L.map(l=>l.t).join('\n');if(bn.dataset.sg===sg)return;bn.dataset.sg=sg;bn.hidden=!L.length;
+  bn.replaceChildren(...L.map(l=>h('div',{class:'bi'},h('span',{},l.t),l.x?h('button',{class:'bx',type:'button',title:_('Скрыть'),'aria-label':_('Скрыть'),onclick:()=>{RJN=RJN.filter(t=>t!==l.t);drawBn()}},'✕'):'')));
+}
+function mineList(all){ // мои объявления из архива + их состояние на доске
+  const on=new Map(all.map(x=>[x.id,x]));
+  return arch.map(e=>{const x=on.get(e.id),n=cnt(FL,e.k,key.pk);
+    const bk=blkOf(e);return{id:e.k,o:{title:e.f.title,price:e.f.price,t:e.t},e,x,n,bk,st:x?'live':e.rm?'rm':e.t+e.f.ttl*DAY<Date.now()?'expired':n>=FLAGS?'hidden':bk?'blocked':'lost'}});
+}
+const gapList=()=>{const on=new Set(live().map(x=>x.id));return arch.filter(e=>!on.has(e.id)&&!e.rm&&e.t+e.f.ttl*DAY>Date.now())}, // моих нет на доске
+  lostList=()=>gapList().filter(e=>!blkOf(e)),blockedList=()=>gapList().filter(blkOf); // пропали (можно опубликовать снова) и заблокированы релеем (повторная публикация бесполезна)
+const softRender=()=>{if(rrT)return;rrT=setTimeout(()=>{rrT=0;render(true)},400)}; // синхронизация: не чаще раза в 0,4 с и только если список реально изменился
+const same=(l,x)=>{const g=x+'|'+shown+'|'+l.slice(0,shown).map(y=>y.id+(y.st||'')).join();if(g===lastSig)return true;lastSig=g;return false};
+function memo(x,v,mk){ // плитки переиспользуются между перерисовками: не пересоздаются <img>, не пересчитывается раскладка
+  if(x.e||x.off)return mk(x);
+  const k=v+x.id,sg=(isFav(x)?1:0)+'|'+fl(x)+'|'+open.has(ok(x))+'|'+(Date.now()/3e5|0)+'|'+(desk.matches?1:0),c=TCC.get(k);
+  if(c&&c.s===sg)return c.el;
+  const el=mk(x);TCC.delete(k);TCC.set(k,{s:sg,el});if(TCC.size>700)TCC.delete(TCC.keys().next().value);return el;
+}
+const TCC=new Map(),CC=new Map();
+function cardC(x){ // карточка для правой панели: последние открытые не пересоздаются
+  const sg=(isFav(x)?1:0)+'|'+fl(x)+'|'+(x.off||'')+'|'+isMod()+'|'+(FL.get(x.o.root??x.id)?.has(key.pk)?1:0)+'|'+(Date.now()/6e4|0),c=CC.get(x.id);
+  if(c&&c.s===sg){c.el.querySelectorAll('.ph.z').forEach(p=>{p.classList.remove('z');p.querySelectorAll('.zm').forEach(i=>i.classList.remove('zm'))});return c.el}
+  const el=card(x);CC.delete(x.id);CC.set(x.id,{s:sg,el});if(CC.size>30)CC.delete(CC.keys().next().value);return el;
+}
+function render(soft){
+  soft=soft===true; // render также вешается на onchange и приходит с объектом события
+  const T=terms(qa),all=live(),mine=tab==='mine',fv=tab==='fav';
+  // регионы: уникальные, по алфавиту; объявления фильтруются только по выбранному в списке региону
+  if(nrAll!==all||nrV!==rgxV||nrS!==regSel){nrAll=all;nrV=rgxV;nrS=regSel;const m=new Map();for(const r of[...RGX,...all.map(x=>x.o.region||''),regSel]){const t=r.trim(),k=nz(t);if(t&&!m.has(k))m.set(k,t)}nrC=[...m.values()].sort((a,b)=>RC.compare(a,b))} // список регионов: с релеев (там все объявления) + локальные + выбранный // пересчёт только когда изменился список объявлений
+  const nr=nrC,sig=nr.join('\n');
+  if(rgSig!==sig){rgSig=sig;rgs=nr;if(!rgUl.hidden)rgDraw()}
+  if(rgUl.hidden)rgIn.value=regSel;
+  const ct=$('#ct').value,rv=nz(regSel),tb=isDesk();
+  const rm=x=>!rv||(x.rn??(x.rn=nz(x.o.region)))===rv;
+  const qraw=qa,au=!mine&&!fv&&AUQ.test(qraw)?qraw:null; // ключ автора в поиске: показываем только его объявления, остальные фильтры не действуют
+  const list=fv?favList(all).filter(x=>tm(nz(x.o.title),T))
+    :mine?mineList(all).filter(m=>tm(nz(m.e.f.title),T))
+    :au?all.filter(x=>x.o.pk===au)
+    :all.filter(x=>(!ct||(x.o.cat||'Разное')===ct)&&rm(x)&&tm(tn(x),T));
+  cntN=!mine&&!fv?list.length:null;
+  if(!mine&&!fv){ // сетевой фильтр = то, что видно в «Все объявления». Сменился: запоминаем и сразу подкачиваем подходящее с релеев
+    const f=au?{ct:'',rg:'',tj:'',m:'',pk:au}:{ct,rg:rv,tj:T.join(' '),m:T.length>1?qm:'',pk:''},k=JSON.stringify(f);
+    FLT={ct,rg:regSel,q:au?'':qa};
+    if(k!==NFk){NFk=k;NFo=f;NFq=au?'&pk='+encodeURIComponent(au):'&cat='+encodeURIComponent(ct)+'&reg='+encodeURIComponent(regSel.trim())+(T.length?'&q='+encodeURIComponent(T.join(' '))+'&m='+qm:'');if(!au)saveFlt();if(ready)sync()}
+  }
+  $('#bM').style.opacity=T.length>1?'':'.55';
+  rowMap=new Map(list.map(x=>[x.id,x]));
+  document.body.classList.toggle('tbl',tb);
+  { // на десктопе фильтры и переключатель вида живут в верхней строке сразу после поиска, на мобильном — в отдельном ряду
+    const to=desk.matches?document.querySelector('header'):document.querySelector('.bar'),ref=desk.matches?$('#bMine'):$('#bAll');
+    if($('#ct').parentNode!==to)for(const e of[$('#ct'),$('#rgw'),$('#bView')])to.insertBefore(e,ref);
+  }
+  $('#bView').hidden=mine;$('#mt').hidden=!mine;$('#ct').hidden=$('#rgw').hidden=mine||fv||!!au;
+  const lost=mine?lostList().length:0;$('#bAll').hidden=!lost;$('#bAll').textContent=_('Опубликовать снова все пропавшие (')+lost+')';
+  $('#bView').textContent=desk.matches?(dv==='table'?_('Карточки'):_('Таблица')):(view==='compact'?_('Подробно'):_('Компактно'));
+  const more=h('button',{class:'btn empty',onclick:()=>{shown+=60;render()}},_('Показать ещё')),
+    none=fv?_('В избранном пусто: нажмите ☆ в открытом объявлении.'):mine?_('Архив пуст: здесь появятся все ваши объявления.'):au?_('У этого автора нет объявлений на доске.'):_('Пока пусто. Опубликуйте объявление или подключите релей в разделе «Сеть и данные».');
+  if(tb){const sl=sorted(list),sm=same(sl,'t'+mine+sort.k+sort.d+pick);if(soft&&sm){status();return}tableView(sl,more,none,mine)}
+  else{
+    const g=!mine&&!desk.matches&&view==='full';if(!fv)list.sort(mine?(a,b)=>b.o.t-a.o.t:PIC_FIRST?(a,b)=>pic(b)-pic(a)||b.o.t-a.o.t:(a,b)=>b.o.t-a.o.t);$('#list').className=g?'grid':'compact';const sm=same(list,'c'+g+mine+fv+[...open].join()+colsFor());if(soft&&sm){status();return} // скрытая сортировка: сначала с фото, внутри — новые выше
+    const us=list.slice(0,shown).map(x=>[g?memo(x,'g',gtile):memo(x,'t',tile),...(!desk.matches&&open.has(ok(x))?[xpC(x)]:[])]);
+    masonry(us);
+    $('#lx').replaceChildren(...(list.length?[]:[h('p',{class:'empty'},none)]),...(list.length>shown?[more]:[]));
+  }
+  moreIO.disconnect();if(list.length>shown)moreIO.observe(more); // подгрузка следующей порции заранее, при приближении к концу
+  loadImgs();status();
+}
+const PIC_FIRST=false; // true: объявления с фото выше
+const pic=x=>{const o=x.e?x.e.f:x.o;return(o.ph?.length||o.img?.length)?1:0};
+let curCols=0;const moreIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){moreIO.disconnect();shown+=60;render()}},{rootMargin:'1500px 0px'});
+const colsFor=()=>{const L=$('#list');return Math.max(1,Math.floor(((L.clientWidth||innerWidth)+14)/((L.classList.contains('compact')?220:310)+14)))};
+const colsNow=()=>$('#list').classList.contains('grid')?2:colsFor(); // сколько колонок выложено на самом деле: в режиме «Подробно» всегда 2
+const HC=new WeakMap();
+function masonry(units){ // плитки разной высоты укладываются в колонки: каждая следующая идёт в самую короткую
+  const sy=scrollY; // позицию прокрутки запоминаем до любых изменений DOM: при пересборке списка браузер сбрасывает её в 0
+  const L=$('#list'),g=L.classList.contains('grid'),n=curCols=g?2:colsFor(),gap=g?10:14,w=Math.floor(((L.clientWidth||innerWidth)-(n-1)*gap)/n),cols=Array.from({length:n},()=>h('div',{class:'mc'})),need=[];
+  for(const u of units)for(const e of(g?[u[0]]:u)){const c=HC.get(e);if(!c||c.w!==w)need.push(e)}
+  if(need.length){ // высота кешируется по ширине колонки: измеряем только новые плитки, одной раскладкой, вне потока страницы
+    const z=h('div',{class:'mc',style:'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;width:'+w+'px'});
+    document.body.append(z);z.append(...need);
+    for(const e of need)HC.set(e,{w,h:e.offsetHeight});
+    z.remove();
+  }
+  if(g){ // две колонки; раскрытая карточка разрывает раскладку и идёт во всю ширину, дальше плитки укладываются заново
+    const nodes=[];let grp=[];
+    const flush=()=>{if(!grp.length)return;const cs=[h('div',{class:'mc'}),h('div',{class:'mc'})],sm=[0,0];for(const e of grp){const c=sm[1]<sm[0]?1:0;sm[c]+=HC.get(e).h+gap;cs[c].append(e)}nodes.push(h('div',{class:'mr'},...cs));grp=[]};
+    for(const u of units){grp.push(u[0]);if(u[1]){flush();nodes.push(u[1])}}
+    flush();L.replaceChildren(...nodes);if(scrollY!==sy)scrollTo(0,sy);return;
+  }
+  const sum=Array(n).fill(0);
+  for(const u of units){let c=0;for(let k=1;k<n;k++)if(sum[k]<sum[c])c=k;sum[c]+=u.reduce((t,e)=>t+HC.get(e).h+gap,0);cols[c].append(...u)}
+  L.replaceChildren(...cols); // один проход: список не схлопывается и не мигает полосой прокрутки
+  if(scrollY!==sy)scrollTo(0,sy);
+}
+const RCC=new Map();
+function rowC(x,mine){ // строка таблицы: переиспользуется, пока не изменились данные, от которых зависит её вид
+  const k=(mine?'m':'a')+x.id,sg=(mine?x.st+'|'+x.o.title+'|'+x.o.price:fl(x))+'|'+(x.off||''),c=RCC.get(k);let r;
+  if(c&&c.s===sg)r=c.el;
+  else{
+    r=h('tr',{tabindex:0,'data-id':x.id,onclick:()=>choose(x.id)},
+      h('td',{},h('div',{class:'tt'},thumb(x),h('span',{},x.o.title,!mine&&fl(x)?h('span',{class:'warn'},' ⚠'+fl(x)):'',x.off?h('span',{class:'warn'},' · '+x.off):''))),h('td',{class:'p'},x.o.price),
+      h('td',{class:mine&&(x.st==='lost'||x.st==='hidden'||x.st==='blocked')?'p':'d'},mine?_(SL[x.st]):DFL().format(x.o.t)));
+    RCC.delete(k);RCC.set(k,{s:sg,el:r});if(RCC.size>600)RCC.delete(RCC.keys().next().value);
+  }
+  r.classList.toggle('sel',x.id===pick);return r;
+}
+function tableView(list,more,none,mine){
+  $('#th').replaceChildren(...[['title',_('Название')],['price',_('Цена')],mine?['st',_('Статус')]:['t',_('Дата')]].map(([k,n])=>h('th',{'aria-sort':sort.k===k?(sort.d>0?'ascending':'descending'):'none'},
+    h('button',{onclick:()=>{sort=sort.k===k?{k,d:-sort.d}:{k,d:k==='t'?-1:1};ls.set('bb.sort',sort);render()}},n+(sort.k===k?(sort.d>0?' ▲':' ▼'):'')))));
+  const had=$('#tb').contains(document.activeElement);
+  $('#tb').replaceChildren(...(list.length?list.slice(0,shown).map(x=>rowC(x,mine)):[h('tr',{},h('td',{colspan:3,class:'hint'},none))]),
+    ...(list.length>shown?[h('tr',{},h('td',{colspan:3},more))]:[]));
+  selRow=$('#tb tr.sel');rowEls=new Map([...$('#tb').querySelectorAll('tr[data-id]')].map(r=>[r.dataset.id,r]));
+  if(had&&selRow)selRow.focus({preventScroll:true});
+  const x=list.find(y=>y.id===pick);
+  $('#pn').replaceChildren(x?(mine?mineCard(x):cardC(x)):h('p',{class:'hint'},_('Выберите объявление слева: подробности появятся здесь.')));
+}
+let pr=0,px=null;
+function choose(id,kb){ // клик или стрелка: подсветить строку сразу, правую панель обновить не чаще раза в кадр
+  const x=rowMap.get(id);if(!x)return;pick=id;
+  const r=rowEls.get(id)||null;
+  if(selRow&&selRow!==r)selRow.classList.remove('sel');
+  if(r)r.classList.add('sel');selRow=r;
+  px=x;if(!pr)pr=requestAnimationFrame(()=>{pr=0;const y=px;if(!y||pick!==y.id)return;const c=tab==='mine'?mineCard(y):cardC(y);$('#pn').replaceChildren(c);$('#pn').scrollTop=0;loadImgs(c)});
+  if(r)r.scrollIntoView({block:'nearest'});
+}
+const phs=o=>(o.img.length||(o.ph||[]).length)?h('div',{class:'ph'},...(o.ph||[]).map(k=>h('img',{'data-h':k,alt:''})),...o.img.map(u=>h('img',{'data-src':u,alt:'',referrerpolicy:'no-referrer'}))):'';
+
+// Архив: все мои объявления, в том числе снятые и истёкшие (IndexedDB этого браузера)
+const flds=o=>({ph:o.ph||[],cat:o.cat||'Разное',title:o.title,price:o.price,desc:o.desc,img:o.img,contact:o.contact,region:o.region,ttl:o.ttl});
+let sa;const saveArch=()=>{clearTimeout(sa);sa=setTimeout(()=>kvSet('arch',arch),300)};
+function archAdd(x){
+  const k=x.o.root??x.id,i=arch.findIndex(e=>e.k===k||(x.o.rep&&e.id===x.o.rep));
+  if(i>=0&&arch[i].t>=x.o.t)return;
+  const e={k,id:x.id,t:x.o.t,f:flds(x.o)};
+  if(i>=0)arch[i]=e;else arch.unshift(e);
+  arch.length=Math.min(arch.length,300);saveArch();
+}
+function mineCard(m,nh){
+  const{e,x,st}=m,f=e.f,b=(t,fn)=>h('button',{class:'btn sm',onclick:fn},t);
+  return h('article',{class:'card'},
+    nh?'':h('div',{class:'top'},f.price?h('span',{class:'price'},f.price):'',h('h2',{},f.title)),
+    h('div',{class:'meta'},[f.cat,f.region].filter(Boolean).join(', ')),
+    h('div',{class:'meta'+(st==='blocked'?' warn':'')},_(SL[st])+(x?_(' до ')+new Date(x.o.t+x.o.ttl*DAY).toLocaleDateString(LOC()):'')+(m.n?_(', жалоб: ')+m.n+_(' из ')+FLAGS:'')),
+    m.bk?h('div',{class:'meta warn'},'⛔ '+blkText(m.bk)):'', // почему релей не принял или удалил
+    phs(f),contacts(f.contact),
+    f.desc?h('p',{},f.desc):'',
+    h('div',{class:'foot'},h('div',{class:'acts'},
+      x?b(_('Изменить'),()=>openForm(x)):'',x?b(_('Снять'),()=>del(x)):'',
+      !x&&!m.bk?b(_('Опубликовать снова'),async()=>{$('#status').textContent=_('Публикую, считаю защиту от спама…');await pub(f,e.id);save();render();sync()}):'',
+      !x&&m.bk?.c!=='banned'?b(_('Изменить и опубликовать'),()=>openForm(null,e)):'',
+      !x?b(_('Из архива'),()=>{if(confirm(_('Убрать из архива? Восстановить будет нельзя.'))){arch=arch.filter(y=>y!==e);saveArch();pick=null;render()}}):'')));
+}
+async function restoreAll(){
+  const L=lostList();if(!L.length||!confirm(_('Опубликовать снова объявлений: ')+L.length+'?'))return;
+  for(let i=0;i<L.length;i++){$('#status').textContent=_('Публикую ')+(i+1)+_(' из ')+L.length+'…';await pub(L[i].f,L[i].id)}
+  save();render();sync();
+}
+// Публикация с общей логикой: при повторной публикации (без root) жалобы на старую версию не переносятся
+async function pub(f,rep,root,skip){
+  const ttl=+f.ttl||30;let ph=[...(f.ph||[])],img=[...(f.img||[])];
+  if(!skip&&img.length){$('#status').textContent=_('Загружаю картинки по ссылкам…');const keep=[];for(const u of img){const k=ph.length<3?await linkPhoto(u,f.fo):null;if(k){if(!ph.includes(k))ph.push(k)}else keep.push(u)}img=keep}
+  const x=await make({ttl,cat:f.cat,title:f.title,price:f.price,desc:f.desc,img,...(ph.length?{ph}:{}),contact:f.contact,region:f.region,...(rep?{rep}:{}),...(root?{root}:{})});
+  add(x);await queueImgs(ph,ttl);return x;
+}
+// Фото: сжатие и обрезка 4:3 в браузере, хранение по хешу отдельно от записей; скачиваются только когда объявление показывают
+async function compress(f,o){ // o: h = 600×400, v = 400×600; не задано — по ориентации исходника
+  const bm=await createImageBitmap(f);o=o||(bm.height>bm.width?'v':'h');
+  const R=o==='v'?2/3:3/2;let sw=bm.width,sh=bm.height;
+  if(sw/sh>R)sw=sh*R;else sh=sw/R;
+  const w=Math.min(o==='v'?400:600,Math.round(sw)),c=document.createElement('canvas'),g=c.getContext('2d');c.width=w;c.height=Math.round(w/R);
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bm,(bm.width-sw)/2,(bm.height-sh)/2,sw,sh,0,0,c.width,c.height);bm.close();
+  let b;for(const q of[.72,.6,.5,.4,.3]){b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b.size<=90000)break}
+  if(b.size>115000)throw 0;return b.arrayBuffer();
+}
+async function storePhoto(c){const k=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',c)));if(!await kvGet('img:'+k))await kvSet('img:'+k,{d:c,n:await nonce(k)});return k}
+async function linkPhoto(u,o){ // картинка по ссылке -> загруженное фото; null, если сайт не отдаёт файл браузеру (CORS) или это не картинка
+  try{const r=await fetch(u,{referrerPolicy:'no-referrer',credentials:'omit',signal:AbortSignal.timeout(8000)});if(!r.ok)return null;
+    const b=await r.blob();if(b.size>8e6||(b.type&&!/^image\//i.test(b.type)))return null;
+    return await storePhoto(await compress(b,o))}catch{return null}
+}
+async function nonce(k){for(let n=0;;n++){if(bits(await sha(k+':'+n))>=BITS)return n;if(n%1500===1499)await new Promise(r=>setTimeout(r))}}
+async function queueImgs(hs,ttl){if(!hs.length)return;const q=((await kvGet('imgq'))||[]).filter(y=>!hs.includes(y.h));hs.forEach(k=>q.push({h:k,ttl:Math.min(60,ttl)}));await kvSet('imgq',q)}
+async function upImgs(){ // релей принимает фото только после записи, на которую оно ссылается: до тех пор отвечает 409, и мы повторяем позже
+  const q=(await kvGet('imgq'))||[];if(!q.length||!relays.length)return;
+  const now=Date.now(),next=[],late=[];let n=0;
+  try{for(const it of q){
+    it.t=it.t||now;if(n>=6){next.push(it);continue}n++;
+    try{
+      const r=await kvGet('img:'+it.h);it.pb=it.pb||[];let wait=false;
+      if(r)for(const R of targets(it.h)){
+        if(it.pb.includes(R))continue;
+        try{const res=await fetch(R+'?a=putimg&h='+it.h+'&n='+r.n+'&ttl='+it.ttl,{method:'POST',body:r.d,signal:AbortSignal.timeout(3e4)});
+          if(res.ok||res.status===400)it.pb.push(R);else wait=true}catch{wait=true}
+      }
+      if(!r||targets(it.h).every(R=>it.pb.includes(R))||now-it.t>2*DAY)continue;
+      (wait?late:next).push(it);
+    }catch{late.push(it)}
+  }}finally{await kvSet('imgq',[...next,...late])}
+}
+const iu=new Map(),ip=new Map(),tu=new Map(),tp=new Map(),bc=new Map(),
+  lru=(m,k,v,n)=>{m.delete(k);m.set(k,v);if(m.size>n){const[o,u]=m.entries().next().value;m.delete(o);URL.revokeObjectURL(u)}}, // старые blob-URL освобождаются
+  io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const t=en.target;io.unobserve(t);if(t.dataset.src&&!navigator.onLine)return;loadOne(t)}}),{rootMargin:'1800px 0px'});
+function relayImg(k){ // реплики запрашиваются «эстафетой»: вторая стартует через 1,5 с, если первая молчит; первая проверенная побеждает
+  const rk=rank(k),L=[...rk.slice(0,REP).sort(()=>Math.random()-.5),...rk.slice(REP)],ac=new AbortController();let done=false;
+  const one=async(R,i)=>{
+    if(i)await new Promise(r=>setTimeout(r,Math.min(i,3)*1500));
+    if(done)throw 0;
+    const r=await fetch(R+'?a=img&h='+k,{signal:ac.signal});if(!r.ok)throw 0;
+    const b=await r.arrayBuffer();if(hex(new Uint8Array(await crypto.subtle.digest('SHA-256',b)))!==k)throw 0; // хеш из подписанной записи
+    return b;
+  },to=setTimeout(()=>ac.abort(),2e4);
+  return Promise.any(L.map(one)).catch(()=>{throw 0}).finally(()=>{done=true;clearTimeout(to);ac.abort()});
+}
+async function imgBytes(k){ // байты фото: из памяти, локального хранилища или с релеев
+  if(bc.has(k)){const d=bc.get(k);bc.delete(k);bc.set(k,d);return d}
+  let d=(await kvGet('img:'+k))?.d;
+  if(!d){if(!relays.length||!navigator.onLine)throw 0;d=await relayImg(k)}
+  bc.set(k,d);if(bc.size>40)bc.delete(bc.keys().next().value);
+  return d;
+}
+let tq=[],trun=0,pq=0;
+const THFAR=2400; // дальше этого от экрана миниатюру не делаем: плитку, уехавшую из зоны, снова поставит в очередь IntersectionObserver
+function thDist(j){ // расстояние от ближайшего ждущего <img> до видимой области; Infinity: все уже убраны из документа
+  let d=Infinity;const vh=innerHeight;
+  for(const e of j.els){if(!e.isConnected)continue;const r=e.getBoundingClientRect(),v=r.bottom<0?-r.bottom:r.top>vh?r.top-vh:0;if(v<d)d=v}
+  return d;
+}
+function thPump(){ // свободный слот берёт задачу, ближайшую к экрану; ушедшие далеко отбрасываются (resolve(null))
+  while(trun<3&&tq.length){
+    let best=null,bd=Infinity;const keep=[];
+    for(const j of tq){const d=thDist(j);if(d>THFAR){tp.delete(j.k);j.res(null)}else{keep.push(j);if(d<bd){bd=d;best=j}}}
+    tq=keep;if(!best)break;
+    tq.splice(tq.indexOf(best),1);thRun(best);
+  }
+}
+async function thRun(j){
+  trun++;
+  try{
+    let u,c=await kvGet('th:'+j.k); // готовая миниатюра из прошлых сессий: ни релея, ни canvas
+    if(c&&c.d)u=URL.createObjectURL(new Blob([c.d],{type:'image/jpeg'}));
+    else{
+      const d=await imgBytes(j.k);
+      try{
+        const bm=await createImageBitmap(new Blob([d],{type:'image/jpeg'})),cv=document.createElement('canvas');const tw=bm.height>bm.width?240:320;cv.width=tw;cv.height=Math.round(tw*bm.height/bm.width);
+        cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);bm.close();
+        const b=await new Promise((r,x)=>cv.toBlob(y=>y?r(y):x(),'image/jpeg',.72));
+        u=URL.createObjectURL(b);
+        b.arrayBuffer().then(ab=>kvSet('th:'+j.k,{d:ab})).catch(()=>{});
+      }catch{u=URL.createObjectURL(new Blob([d],{type:'image/jpeg'}))} // не вышло сжать: показываем оригинал, в кеш не кладём
+    }
+    lru(tu,j.k,u,500);j.res(u);
+  }catch{j.rej(0)}
+  finally{trun--;tp.delete(j.k);thPump()}
+}
+function thUrl(k,el){
+  if(tu.has(k))return Promise.resolve(tu.get(k));
+  let j=tp.get(k);
+  if(!j){j={k,els:new Set()};j.p=new Promise((a,b)=>{j.res=a;j.rej=b});tp.set(k,j);tq.push(j)}
+  if(el)j.els.add(el);
+  if(!pq){pq=1;queueMicrotask(()=>{pq=0;thPump()})} // один разбор очереди на пачку запросов
+  return j.p;
+}
+async function gcThumbs(){ // удаляем сохранённые миниатюры фото, которых больше нет ни в записях, ни в архиве, ни в избранном
+  try{
+    const used=new Set(),a1=o=>{for(const k of o?.ph||[])used.add(k)};
+    for(const x of recs.values())a1(x.o);for(const e of arch)a1(e.f);for(const e of fav){try{a1(JSON.parse(e.b))}catch{}}
+    const d=await idb(),keys=await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});
+    const dead=keys.filter(k=>typeof k==='string'&&k.startsWith('th:')&&!used.has(k.slice(3)));
+    if(dead.length)await new Promise(r=>{const t=d.transaction('kv','readwrite'),st=t.objectStore('kv');dead.forEach(k=>st.delete(k));t.oncomplete=t.onerror=r});
+  }catch{}
+}
+async function imgUrl(k){
+  if(iu.has(k))return iu.get(k);
+  if(!ip.has(k))ip.set(k,imgBytes(k).then(d=>{const u=URL.createObjectURL(new Blob([d],{type:'image/jpeg'}));lru(iu,k,u,300);return u}).finally(()=>ip.delete(k))); // одно фото грузится один раз, сколько бы плиток его ни просило
+  return ip.get(k);
+}
+document.addEventListener('load',e=>{ // старые фото 4:3, новые 3:2 и 2:3: рамка берёт пропорции самой картинки
+  const i=e.target;if(!(i instanceof HTMLImageElement)||i.classList.contains('th')||!i.naturalHeight)return;
+  const r=i.naturalWidth/i.naturalHeight;
+  if(Math.abs(r-4/3)<.02){i.style.aspectRatio='';return}
+  i.style.aspectRatio=r.toFixed(3);
+  const t=i.closest('.tile,.gt');if(t&&HC.has(t)){HC.delete(t);lastSig='';softRender()} // высота плитки изменилась: пересчитать раскладку
+},true);
+function loadOne(i){
+  i.decoding='async';
+  if(i.dataset.src){const s=i.dataset.src;i.removeAttribute('data-src');i.onerror=()=>noImg(i);i.src=s;return}
+  const k=i.dataset.h,t=i.dataset.t;i.removeAttribute('data-h');
+  (t?thUrl(k,i):imgUrl(k)).then(u=>{if(u)i.src=u;else{i.setAttribute('data-h',k);io.observe(i)}},()=>noImg(i)); // null: задача отброшена, плитка далеко от экрана — вернётся при приближении
+}
+function drawFp(){
+  $('#fprev').replaceChildren(...fp.map((it,i)=>h('div',{style:'position:relative'},
+    h('img',it.src?{src:it.src,alt:''}:it.u?{src:it.u,alt:'',referrerpolicy:'no-referrer'}:{'data-h':it.h,alt:''}),
+    h('button',{type:'button',class:'btn sm',style:'position:absolute;top:4px;right:4px;background:var(--bg)',onclick:()=>{fp.splice(i,1);drawFp()}},'×'),
+    it.f||it.u?h('button',{type:'button',class:'btn sm',title:_('Сменить ориентацию обрезки'),style:'position:absolute;left:4px;bottom:4px;background:var(--bg)',onclick:()=>flipO(it)},it.o==='v'?'▯ 400×600':'▭ 600×400'):'')));
+  loadImgs();
+}
+async function flipO(it){
+  it.o=it.o==='v'?'h':'v';
+  if(it.f)try{const d=await compress(it.f,it.o);URL.revokeObjectURL(it.src);Object.assign(it,{d,h:hex(new Uint8Array(await crypto.subtle.digest('SHA-256',d))),src:URL.createObjectURL(new Blob([d],{type:'image/jpeg'}))})}catch{alert(_('Не удалось обработать фото'))}
+  drawFp();
+}
+async function addPhotos(files){
+  for(const f of files){
+    if(fp.length>=3)break;
+    try{const bm=await createImageBitmap(f),o=bm.height>bm.width?'v':'h';bm.close();
+      const d=await compress(f,o),k=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',d)));if(!fp.some(p=>p.h===k))fp.push({h:k,d,f,o,src:URL.createObjectURL(new Blob([d],{type:'image/jpeg'}))})}
+    catch{alert(_('Не удалось обработать файл: ')+(f.name||_('изображение из буфера')))}
+  }
+  drawFp();
+}
+$('#fphoto').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await addPhotos(fs)};
+document.addEventListener('paste',async e=>{ // Ctrl+V с картинкой в буфере, пока открыта форма объявления
+  if(!$('#dNew').open||$('#pub').disabled)return;
+  const cd=e.clipboardData,fs=[...(cd?.files||[])].filter(f=>f.type.startsWith('image/'));
+  if(!fs.length||[...(cd.types||[])].includes('text/plain'))return; // обычный текст вставляется как всегда
+  e.preventDefault();
+  if(fp.length>=3){alert(_('Уже 3 фото. Удалите лишнее (×), чтобы вставить новое'));return}
+  await addPhotos(fs);
+});
+// Жалоба = подписанная запись {flag: корень объявления}. Считаются разные авторы с пропуском FBITS бит
+async function flag(x){
+  if(!confirm(_('Пожаловаться на это объявление? Оно исчезнет у всех, когда пожалуются ')+FLAGS+_(' человек.')))return;
+  $('#status').textContent=_('Отправляю жалобу, считаю защиту от спама…');
+  const left=Math.max(1,Math.min(60,Math.ceil((x.o.t+x.o.ttl*DAY-Date.now())/DAY)));
+  add(await make({ttl:left,flag:x.o.root??x.id},FBITS));save();render();sync();
+}
+async function modAct(f){add(await make({ttl:60,...f}));save();render();sync()}
+// Фото грузятся только при наличии интернета; при возвращении сети подгружаются заново
+function loadImgs(root=document){ // всё грузится лениво, через IntersectionObserver, и только то, что рядом с экраном
+  root.querySelectorAll('img[data-h]').forEach(i=>io.observe(i));
+  if(!navigator.onLine)return;
+  root.querySelectorAll('img[data-src]').forEach(i=>io.observe(i));
+}
+
+async function del(x){
+  if(!confirm(_('Удалить это объявление?')))return;
+  const e=arch.find(y=>y.id===x.id);if(e){e.rm=true;saveArch()}
+  add(await make({ttl:60,del:x.id}));save();render();sync();
+}
+
+// Релеи: каждая запись и фото лежат на REP релеях, выбранных по хешу (rendezvous), нагрузка делится поровну
+// Курсоры релея: c — служебные записи (жалобы, удаления, скрытия), a — объявления отдельно для каждого фильтра, base — общий нижний предел
+const RS={},REP=2,rs=u=>{
+  if(RS[u])return RS[u];
+  const j=ls.get('bb.cu:'+u,null);
+  if(j&&typeof j==='object')return RS[u]={ep:j.ep,c:+j.c||0,base:+j.base||0,a:j.a&&typeof j.a==='object'?j.a:{},ok:null};
+  const lc=+ls.get('bb.cur:'+u,0)||0,S=RS[u]={ep:ls.get('bb.ep:'+u,undefined),c:lc,base:lc,a:{},ok:null}; // старый единый курсор: всё до него уже скачано, для любого фильтра
+  saveS(u,S);try{localStorage.removeItem('bb.cur:'+u);localStorage.removeItem('bb.ep:'+u)}catch{}return S;
+};
+const saveS=(R,S)=>ls.set('bb.cu:'+R,{ep:S.ep,c:S.c,base:S.base,a:S.a});
+const hs=t=>{let a=2166136261;for(let i=0;i<t.length;i++)a=Math.imul(a^t.charCodeAt(i),16777619);a^=a>>>15;a=Math.imul(a,2246822507);a^=a>>>13;a=Math.imul(a,3266489909);return(a^a>>>16)>>>0};
+const rank=k=>[...relays].sort((a,b)=>hs(b+k)-hs(a+k)),targets=k=>rank(k).slice(0,REP);
+const recTargets=x=>{const t=new Set(targets(x.id));for(const p of x.o.ph||[])targets(p).forEach(R=>t.add(R));return t}; // запись лежит и там, где лежат её фото: релей берёт фото только под запись
+// p покрывает f, если всё, что подходит под f, подходит и под p. Курсор более широкого фильтра годится и для узкого: уже скачанное повторно не качаем
+const covers=(p,f)=>(!p.pk||p.pk===f.pk)&&(!p.ct||p.ct===f.ct)&&(!p.rg||p.rg===f.rg)&&(!p.tj||(p.tj===f.tj&&p.m===f.m));
+const startCur=(S,f)=>{let c=S.base;for(const k in S.a){const e=S.a[k];if(e&&e.c>c&&covers(e.f,f))c=e.c}return c};
+async function pull(R,S,k,fk,fo,qs){ // k: 'c' служебные записи, 'a' объявления по фильтру; false, если фильтр сменился и чтение брошено
+  const dl=Date.now()+6e4;
+  for(let page=0;page<20&&Date.now()<dl;page++){ // враждебный релей не должен держать нас в вечном цикле
+    if(k==='a'&&fk!==NFk)return false;
+    const cur=k==='c'?S.c:startCur(S,fo);
+    const res=await fetch(R+'?a=get&k='+k+'&since='+cur+(k==='a'?qs:''),{signal:AbortSignal.timeout(15e3)}),t=await res.text();
+    if(!res.ok||t.length>3e6)throw 0;
+    const r=JSON.parse(t);
+    if(!r||!Array.isArray(r.recs)||r.recs.length>500||!Number.isSafeInteger(r.cur))throw 0;
+    if(typeof r.ep==='string'&&r.ep!==S.ep){ // релей пересоздан с нуля: его номера начались заново, читаем с начала (дубли отсеются по id)
+      const had=S.ep!==undefined&&(S.c||S.base||Object.keys(S.a).length);S.ep=r.ep;
+      if(had){S.c=0;S.base=0;S.a={};saveS(R,S);page--;continue}
+      saveS(R,S);
+    }
+    let ch=false;
+    for(const y of r.recs){const x=await check(y);if(x&&x.dup){const e=recs.get(x.id);if(e&&!e.pb.includes(R)){e.pb.push(R);dirty=true}}else if(x){x.loc=false;x.pb=[R];ch=add(x)||ch}}
+    if(r.recs.length&&r.cur<=cur)throw 0; // курсор двигается только вперёд
+    if(r.cur>cur){ // релей говорит «всё подходящее до cur отдано», в том числе когда подходящих не нашлось: следующий раз начнём оттуда
+      if(k==='c')S.c=r.cur;
+      else{delete S.a[fk];S.a[fk]={c:r.cur,f:fo};const ks=Object.keys(S.a);if(ks.length>40)delete S.a[ks[0]]}
+      saveS(R,S);
+    }
+    if(ch)softRender();
+    if(!(r.more===true||(r.more===undefined&&r.recs.length>=500)))break; // старый релей без more: ориентируемся на полную страницу
+  }
+  return true;
+}
+async function facets(R,S){ // регионы, которые есть на релее: без них меню не знало бы городов, объявления которых мы ещё не скачали
+  try{
+    const res=await fetch(R+'?a=regs',{signal:AbortSignal.timeout(15e3)});if(!res.ok)return;
+    const r=JSON.parse(await res.text());if(!r||!Array.isArray(r.regs))return;
+    S.fx=Date.now();S.rg=r.regs.filter(n=>typeof n==='string'&&n.trim()&&n.length<=40).slice(0,1000);
+    const m=new Map();for(const x of relays)for(const n of RS[x]?.rg||[]){const k=nz(n);if(!m.has(k))m.set(k,n.trim())}
+    RGX=[...m.values()].slice(0,3000);rgxV++;kvSet('regs',RGX);softRender();
+  }catch{}
+}
+async function relayStatus(R,S){ // заблокирован ли мой ключ на релее и какие из пропавших моих объявлений он удалил (и почему)
+  S.sx=Date.now();
+  try{
+    const ids=[...new Set(lostList().flatMap(e=>[e.id,e.k]))].slice(0,120);
+    const res=await fetch(R+'?a=st',{method:'POST',body:JSON.stringify({pk:key.pk,ids}),signal:AbortSignal.timeout(15e3)});
+    if(!res.ok)return;
+    const r=JSON.parse(await res.text());if(!r||typeof r!=='object')return;
+    const now=Date.now(),n=Number.isSafeInteger(r.n)?r.n:0,u=Number.isSafeInteger(r.ban)&&r.ban*1000>now?r.ban:0;let ch=false;
+    if(u||n>0){const b={u,n,m:Number.isSafeInteger(r.max)?r.max:0};if(JSON.stringify(BLK.b[R])!==JSON.stringify(b)){BLK.b[R]=b;ch=true}}
+    else if(BLK.b[R]){delete BLK.b[R];ch=true}
+    if(r.gone&&typeof r.gone==='object')for(const[id,w]of Object.entries(r.gone).slice(0,200))if(typeof w==='string'&&id.length<=100&&!BLK.g[id]){BLK.g[id]={c:'gone',w:WHY[w]?w:'flags',u:0,R,t:now};ch=true}
+    if(ch){saveBlk();status();softRender()}
+  }catch{}
+}
+async function syncOne(R){
+  const S=rs(R),fk=NFk,fo=NFo,qs=NFq;
+  try{
+    const out=[...recs.values()].filter(x=>x.loc&&!x.pb.includes(R)&&recTargets(x).has(R)).slice(0,50);
+    if(out.length){
+      const r=await fetch(R+'?a=put',{method:'POST',body:JSON.stringify(out.map(x=>({b:x.b,s:x.s}))),signal:AbortSignal.timeout(15e3)});
+      if(!r.ok)throw 0;
+      let j=null;try{j=await r.json()}catch{} // старый релей отвечает только {ok:n}
+      let bad=false;if(j&&Array.isArray(j.rej))for(const q of j.rej.slice(0,100))if(q&&typeof q==='object'&&out[q.i]&&rjAdd(R,out[q.i],q))bad=true;
+      out.forEach(x=>x.pb.push(R));dirty=true;
+      if(bad){status();softRender()}
+    }
+    await pull(R,S,'c',fk,fo,qs); // сначала служебные записи: скрытое и удалённое не должно мелькнуть
+    if(await pull(R,S,'a',fk,fo,qs))DONE.add(fk);
+    S.ok=true;
+    if(key?.pk&&arch.length&&Date.now()-(S.sx||0)>6e5)await relayStatus(R,S);
+    if(Date.now()-(S.fx||0)>6e5)await facets(R,S);
+  }catch{S.ok=false}
+}
+async function sync(){
+  if(!relays.length||NFk===null)return;
+  if(busy){again=true;return} // фильтр сменился посреди загрузки: после неё повторим уже с новым
+  busy=true;
+  try{await Promise.all(relays.map(syncOne));await upImgs().catch(()=>{});prune();if(dirty)save()}
+  finally{busy=false;status();if(again){again=false;sync()}}
+}
+
+const FORM=['cat','title','price','desc','contact','region','ttl'];
+function openForm(x,e){ // x: объявление на доске (изменить), e: запись архива (опубликовать снова как новое)
+  const o=x?x.o:e?.f;
+  editing=o?{rep:x?x.id:e.id,root:x?(x.o.root??x.id):undefined}:null;
+  $('#f').reset();$('#dTitle').textContent=x?_('Изменить объявление'):e?_('Опубликовать снова'):_('Новое объявление');
+  fp=o?[...(o.ph||[]).map(k=>({h:k})),...o.img.map(u=>({u,o:'h'}))]:[];
+  if(o)FORM.forEach(n=>{$('#f').elements[n].value=o[n]??''});
+  drawFp();$('#dNew').showModal();
+}
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target)),b=$('#pub');
+  b.disabled=true;b.textContent=_('Считаю защиту от спама…');
+  try{
+    for(const it of fp)if(it.d){await kvSet('img:'+it.h,{d:it.d,n:await nonce(it.h)});delete it.d}
+    for(const it of fp)if(it.u){const k=await linkPhoto(it.u,it.o);if(k){it.h=k;delete it.u}} // ссылки -> загруженные фото; не вышло — остаётся ссылкой
+    await pub({...d,title:d.title.trim(),price:d.price.trim(),desc:d.desc.trim(),contact:d.contact.trim(),region:d.region.trim(),img:fp.filter(p=>p.u).map(p=>p.u),ph:fp.filter(p=>p.h).map(p=>p.h)},editing?.rep,editing?.root,true);
+  }catch{alert(_('Не удалось опубликовать'));b.disabled=false;b.textContent=_('Опубликовать');return}
+  editing=null;save();render();$('#dNew').close();b.disabled=false;b.textContent=_('Опубликовать');sync();
+};
+$('#bNew').onclick=()=>openForm();
+$('#thT').onchange=$('#thM').onchange=()=>{TH.t=$('#thT').checked;TH.m=$('#thM').checked;ls.set('bb.tt',TH.t);ls.set('bb.tm',TH.m);lastSig='';TCC.clear();RCC.clear();render()};
+const syncTheme=()=>{const l=document.documentElement.dataset.theme==='light',b=$('#bTheme');b.textContent=l?'🌙':'☀';b.title=b.ariaLabel=l?_('Включить тёмную тему'):_('Включить светлую тему')};
+const toggleTheme=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';ls.set('bb.theme',t);document.documentElement.dataset.theme=t;syncTheme()};
+$('#bTheme').onclick=$('#lamp').onclick=$('#cnt').onclick=toggleTheme;
+$('#cnt').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleTheme()}};
+const syncLang=()=>{const b=$('#bLang');b.textContent=lang.toUpperCase();b.title=b.ariaLabel=_('Язык интерфейса')};
+const CY=/[А-Яа-яЁё]/,SKIPT='#list,#lx,#tb,#th,#pn,#wins,#bn,#ct,#catSel,#rgl',
+  tx=s=>{const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);return m[1]+_(m[2].replace(/\s+/g,' '))+m[3]};
+function applyStatic(){ // статический текст страницы: исходник хранится в узле (_ru), поэтому переключение работает в обе стороны
+  document.title=_('Доска объявлений');document.documentElement.lang=lang;
+  const walk=n=>{
+    if(n.nodeType===3){if(n._ru===undefined&&CY.test(n.nodeValue))n._ru=n.nodeValue;if(n._ru!==undefined)n.nodeValue=tx(n._ru);return}
+    if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.matches(SKIPT))return;
+    for(const a of['title','placeholder','aria-label']){if(!n.hasAttribute(a))continue;const r=n._a||(n._a={});if(r[a]===undefined&&CY.test(n.getAttribute(a)))r[a]=n.getAttribute(a);if(r[a]!==undefined)n.setAttribute(a,_(r[a]))}
+    n.childNodes.forEach(walk)};
+  walk(document.body);
+}
+const relabel=()=>{for(const s of[$('#ct'),$('#catSel')])for(const o of s.options)o.textContent=_(o.value||'Все разделы')};
+function applyLang(){ // смена языка: перевести страницу и перерисовать всё, что собрано кодом
+  applyStatic();syncLang();syncTheme();syncM();relabel();
+  TCC.clear();RCC.clear();CC.clear();XC.clear();lastSig='';$('#wins').replaceChildren();render();status();
+}
+$('#bLang').onclick=()=>{lang=lang==='ru'?'en':'ru';ls.set('bb.lang',lang);applyLang()};
+if(lang==='en')applyStatic();syncLang();syncTheme();
+$('#bSet').onclick=()=>{
+  syncTheme();
+  $('#thT').checked=TH.t;$('#thM').checked=TH.m;
+  $('#relays').value=relays.join('\n');$('#mypk').value=key.pk;$('#mods').value=mods().join('\n');
+  $('#rst').textContent=relays.map(r=>(RS[r]?.ok?'✓ ':RS[r]?.ok===false?'✗ ':'… ')+r).join('\n');
+  $('#dSet').showModal();
+};
+$('#bSave').onclick=()=>{
+  const old=relays;relays=[...new Set($('#relays').value.split(/\s+/).filter(u=>/^https?:\/\//i.test(u)))];ls.set('bb.relays',relays);
+  for(const u of old)if(!relays.includes(u)){delete RS[u];try{localStorage.removeItem('bb.cu:'+u);localStorage.removeItem('bb.cur:'+u);localStorage.removeItem('bb.ep:'+u)}catch{}} // курсор удалённого релея не должен пережить его
+  ls.set('bb.mods',$('#mods').value.split(/\s+/).filter(Boolean));MC=null;LC=null;
+  relays.forEach(r=>rs(r).ok=null);$('#dSet').close();render();sync();
+};
+$('#bRelAdd').onclick=()=>{
+  const cur=relaysIn($('#relays').value),add=relaysIn($('#relImp').value).filter(u=>!cur.includes(u));
+  if(!add.length){alert(_('Новых адресов релеев не найдено'));return}
+  $('#relays').value=[...cur,...add].join('\n');$('#relImp').value='';alert(_('Добавлено в список: ')+add.length+_('. Нажмите «Сохранить».'));
+};
+$('#bRelDef').onclick=()=>{
+  const cur=relaysIn($('#relays').value),add=DEFAULT_RELAYS.map(relUrl).filter(u=>u&&!cur.includes(u));
+  if(!add.length){alert(DEFAULT_RELAYS.length?_('Все стартовые релеи уже в списке'):_('Стартовый список пуст'));return}
+  $('#relays').value=[...cur,...add].join('\n');alert(_('Добавлено в список: ')+add.length+_('. Нажмите «Сохранить».'));
+};
+$('#bLink').onclick=async e=>{
+  const u=location.origin+location.pathname+'?'+$('#relays').value.split(/\s+/).filter(Boolean).map(r=>'relay='+encodeURIComponent(r)).join('&');
+  try{await navigator.clipboard.writeText(u);e.target.textContent=_('Скопировано')}catch{prompt(_('Ссылка:'),u)}
+};
+$('#bView').onclick=()=>{if(desk.matches){dv=dv==='table'?'cards':'table';ls.set('bb.dv',dv)}else{view=view==='compact'?'full':'compact';ls.set('bb.view2',view)}render()};
+$('#bMine').onclick=()=>{tab=tab==='mine'?'all':'mine';pick=null;shown=60;render()};
+$('#bFav').onclick=()=>{tab=tab==='fav'?'all':'fav';pick=null;shown=60;render()};
+$('#bAll').onclick=restoreAll;
+$('#bKeyExp').onclick=()=>h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(ls.get('bb.key'))],{type:'application/json'})),download:'board-key.json'}).click();
+$('#keyImp').onchange=async e=>{
+  try{
+    const j=JSON.parse(await e.target.files[0].text());if(!j.priv||typeof j.pk!=='string')throw 0;
+    if(confirm(_('Заменить текущий ключ загруженным?'))){ls.set('bb.key',j);location.reload()}
+  }catch{alert(_('Это не файл ключа'))}
+  e.target.value='';
+};
+$('#bExp').onclick=()=>{
+  const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify({recs:[...recs.values()].map(x=>({b:x.b,s:x.s})),arch,fav})],{type:'application/json'})),download:'board-'+new Date().toISOString().slice(0,10)+'.json'});
+  a.click();
+};
+$('#imp').onchange=async e=>{
+  try{
+    const j=JSON.parse(await e.target.files[0].text());let n=0;
+    for(const y of Array.isArray(j)?j:j.recs){const x=await check(y);if(x&&add(x))n++}
+    for(const a of j.arch||[])if(typeof a.k==='string'&&typeof a.id==='string'&&Number.isFinite(a.t)&&a.f&&typeof a.f.title==='string'&&Array.isArray(a.f.img)&&!arch.some(y=>y.k===a.k))arch.push({k:a.k,id:a.id,t:a.t,f:a.f});
+    for(const a of j.fav||[]){try{if(typeof a.k==='string'&&typeof a.id==='string'&&typeof a.b==='string'&&typeof a.s==='string'&&Number.isFinite(a.a)&&typeof JSON.parse(a.b).title==='string'&&!fav.some(y=>y.k===a.k))fav.push({k:a.k,id:a.id,b:a.b,s:a.s,a:a.a})}catch{}}
+    fav.sort((p,q)=>q.a-p.a);fav.length=Math.min(fav.length,300);saveFav();
+    saveArch();save();render();alert(_('Добавлено объявлений: ')+n);
+  }catch{alert(_('Не удалось прочитать файл'))}
+  e.target.value='';
+};
+// Выпадающий список регионов с вводом: буквы фильтруют сам список, объявления — только после выбора
+function rgDraw(){
+  const q=rq.trim().toLowerCase(),it=[...(q?[]:[['',_('Все регионы')]]),...rgs.filter(r=>!q||r.toLowerCase().includes(q)).slice(0,300).map(r=>[r,r])];
+  ai=Math.min(ai,it.length-1);rgUl._it=it;
+  rgUl.replaceChildren(...(it.length?it.map(([v,t],n)=>h('li',{role:'option',class:(n===ai?'act ':'')+(v.toLowerCase()===regSel.toLowerCase()?'cur':''),onmousedown:e=>{e.preventDefault();rgPick(v)}},t)):[h('li',{class:'no'},_('Нет такого региона'))]));
+}
+function rgOpen(){rq='';ai=-1;rgDraw();rgUl.hidden=false;rgIn.setAttribute('aria-expanded','true');rgIn.select()}
+function rgClose(){rgUl.hidden=true;rgIn.setAttribute('aria-expanded','false');rgIn.value=regSel}
+function rgPick(v){regSel=v;rgClose();rgIn.blur();shown=60;render()}
+rgIn.onfocus=rgOpen;rgIn.onclick=()=>{if(rgUl.hidden)rgOpen()};rgIn.onblur=rgClose;
+rgIn.oninput=()=>{rq=rgIn.value;ai=-1;rgUl.hidden=false;rgDraw()};
+rgIn.onkeydown=e=>{
+  const it=rgUl._it||[];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(rgUl.hidden)rgOpen();const n=it.length;if(n){ai=(ai+(e.key==='ArrowDown'?1:-1)+n)%n;rgDraw();rgUl.children[ai]?.scrollIntoView({block:'nearest'})}}
+  else if(e.key==='Enter'){e.preventDefault();const t=it[ai>=0?ai:rq.trim()&&it.length?0:-1];if(t)rgPick(t[0])}
+  else if(e.key==='Escape'){e.stopPropagation();rgClose();rgIn.blur()}
+};
+// Экспорт/импорт моих объявлений (архив вместе с фото) в JSON
+const HEX64=/^[0-9a-f]{64}$/,b64big=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const saveBlob=(blob,name)=>{const u=URL.createObjectURL(blob);h('a',{href:u,download:name}).click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+$('#bMExp').onclick=async e=>{
+  if(!arch.length){alert(_('Архив пуст: экспортировать нечего'));return}
+  const b=e.currentTarget,t0=b.textContent;b.disabled=true;
+  try{
+    const parts=['{"app":"bb-my-ads","v":1,"exported":'+Date.now()+',"ads":['],hs=new Set();let miss=0,n=0,first=true;
+    arch.forEach((a,i)=>{parts.push((i?',':'')+JSON.stringify(a));(a.f.ph||[]).forEach(k=>hs.add(k))});
+    parts.push('],"photos":{');
+    for(const k of hs){
+      b.textContent=_('Фото ')+(++n)+_(' из ')+hs.size+'…';
+      try{parts.push((first?'':',')+JSON.stringify(k)+':"'+b64big(new Uint8Array(await imgBytes(k)))+'"');first=false}catch{miss++}
+    }
+    parts.push('}}');
+    saveBlob(new Blob(parts,{type:'application/json'}),'moi-obyavleniya-'+new Date().toISOString().slice(0,10)+'.json');
+    if(miss)alert(_('Файл сохранён, но фото, которые не удалось получить (нет на устройстве и на релеях): ')+miss);
+  }catch{alert(_('Не удалось создать файл'))}
+  b.disabled=false;b.textContent=t0;
+};
+function cleanAd(a){ // файл чужой: берём только проверенные поля нужной длины
+  if(!a||typeof a.k!=='string'||typeof a.id!=='string'||!HEX64.test(a.k)||!HEX64.test(a.id)||!Number.isFinite(a.t)||!a.f||typeof a.f.title!=='string')return null;
+  const f=a.f,s=(v,n)=>typeof v==='string'?v.slice(0,n):'',title=s(f.title,F.title).trim();if(!title)return null;
+  const img=(Array.isArray(f.img)?f.img:[]).filter(u=>typeof u==='string'&&u.length<=300&&/^https?:\/\//i.test(u)).slice(0,3),
+    ph=(Array.isArray(f.ph)?f.ph:[]).filter(k=>typeof k==='string'&&HEX64.test(k)).slice(0,3-img.length),
+    ttl=f.ttl>0&&f.ttl<=60?Math.round(f.ttl):30;
+  return{k:a.k,id:a.id,t:Math.min(a.t,Date.now()),...(a.rm?{rm:true}:{}),f:{ph,cat:CATS.includes(f.cat)?f.cat:'Разное',title,price:s(f.price,F.price),desc:s(f.desc,F.desc),img,contact:s(f.contact,F.contact),region:s(f.region,F.region),ttl}};
+}
+$('#bMImp').onclick=()=>$('#mImp').click();
+async function importFull(j){ // свой экспорт: архив + фото
+  const have=new Set(arch.map(y=>y.k)),ids=new Set(arch.map(y=>y.id)),fresh=[];let dup=0,bad=0,nl=0;
+  for(const a of j.ads.slice(0,300)){const c=cleanAd(a);if(!c){bad++;continue}if(have.has(c.k)||ids.has(c.id)){dup++;continue}have.add(c.k);ids.add(c.id);fresh.push(c)}
+  const P=j.photos&&typeof j.photos==='object'?j.photos:{},okp=new Map();
+  for(const c of fresh){ // фото берём из файла (с проверкой хеша) или уже имеющиеся; файл без фото тоже годится
+    const keep=[];
+    for(const k of c.f.ph){
+      if(!okp.has(k)){
+        let ok=!!await kvGet('img:'+k);
+        if(!ok&&typeof P[k]==='string')try{
+          const d=unb64(P[k]);
+          if(d.length<=2e5&&d[0]===0xFF&&d[1]===0xD8&&hex(new Uint8Array(await crypto.subtle.digest('SHA-256',d)))===k){await kvSet('img:'+k,{d:d.buffer,n:await nonce(k)});ok=true}
+        }catch{}
+        okp.set(k,ok);
+      }
+      if(okp.get(k))keep.push(k);else nl++;
+    }
+    c.f.ph=keep;
+  }
+  arch.push(...fresh);
+  return{n:fresh.length,dup,bad,nl};
+}
+async function simplePhoto(s,o){ // строка base64 или data:image/...;base64,... -> сжатое фото в хранилище, возвращает хеш
+  if(typeof s!=='string'||s.length>8e6)throw 0;
+  const m=s.match(/^data:([\w\/+.-]+);base64,/i),d=unb64(s.slice(m?m[0].length:0).replace(/\s/g,''));
+  return storePhoto(await compress(new Blob([d],{type:m?m[1]:'image/jpeg'}),o));
+}
+async function importSimple(j){ // простой JSON без подписей и ключей: массив объявлений или {ads:[…]}
+  const list=Array.isArray(j)?j:j&&Array.isArray(j.ads)?j.ads:null;if(!list)throw 0;
+  const s=(v,n)=>typeof v==='string'?v.trim().slice(0,n):typeof v==='number'&&Number.isFinite(v)?String(v).slice(0,n):'',
+    sig=f=>[f.title,f.contact,f.desc].join('\n').toLowerCase(),seen=new Set(arch.map(e=>sig(e.f))),fresh=[];
+  let dup=0,bad=0,nl=0,ln=0,i=0;const now=Date.now();
+  for(const a of list.slice(0,300)){
+    i++;if(!a||typeof a!=='object'){bad++;continue}
+    const title=s(a.title,F.title);if(!title){bad++;continue}
+    const cat=a.cat??a.category,tt=+(a.ttl??a.days),
+      fm=String(a.format??a.orient??a.orientation??''),o=/^(v|vert|portrait|вертик|400)/i.test(fm)?'v':/^(h|hor|landscape|горизонт|600)/i.test(fm)?'h':undefined, // формат обрезки; не задан — по исходнику
+      links=(Array.isArray(a.img)?a.img:[]).filter(u=>typeof u==='string'&&u.length<=300&&/^https?:\/\//i.test(u)).slice(0,3),img=[],ph=[];
+    for(const u of links){$('#bMImp').textContent=_('Импорт ')+i+'/'+Math.min(list.length,300)+'…';const k=await linkPhoto(u,o);if(k){if(!ph.includes(k))ph.push(k)}else{img.push(u);ln++}} // ссылка -> загруженное фото
+    for(const x of(Array.isArray(a.photos)?a.photos:[]))if(img.length+ph.length<3){try{const k=await simplePhoto(x,o);if(!ph.includes(k))ph.push(k)}catch{nl++}}
+    const f={ph,cat:CATS.includes(cat)?cat:'Разное',title,price:s(a.price,F.price),desc:s(a.desc??a.description,F.desc),img,contact:s(a.contact,F.contact),region:s(a.region,F.region),ttl:tt>0&&tt<=60?Math.round(tt):30};
+    if(seen.has(sig(f))){dup++;continue}seen.add(sig(f));
+    const id=hex(await sha(['imp',now,i,Math.random(),title].join('|')));
+    fresh.push({k:id,id,t:now-i,f}); // t уменьшается, чтобы сохранился порядок из файла
+  }
+  arch.push(...fresh);
+  return{n:fresh.length,dup,bad,nl,ln};
+}
+$('#mImp').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  const b=$('#bMImp'),t0=b.textContent;b.disabled=true;b.textContent=_('Импорт…');
+  try{
+    if(file.size>2e8)throw 0;
+    const j=JSON.parse(await file.text()),r=j&&!Array.isArray(j)&&j.app==='bb-my-ads'&&Array.isArray(j.ads)?await importFull(j):await importSimple(j);
+    arch.sort((p,q)=>q.t-p.t);saveArch();pick=null;render();
+    alert(_('Добавлено объявлений: ')+r.n+(r.dup?_('\nУже были в архиве: ')+r.dup:'')+(r.bad?_('\nПропущено из-за ошибок в файле: ')+r.bad:'')+(r.nl?_('\nФото, которые не удалось добавить: ')+r.nl+_(' (объявления добавлены без них)'):'')+(r.ln?_('\nСсылок, которые не удалось загрузить как фото (сайт не отдаёт файл или недоступен): ')+r.ln+_('. Они остались ссылками.'):'')+(r.n?_('\n\nОни в архиве: чтобы вернуть на доску, нажмите «Опубликовать снова».'):''));
+  }catch{alert(_('Не удалось прочитать файл: нужен JSON с массивом объявлений'))}
+  b.disabled=false;b.textContent=t0;
+};
+const doSearch=()=>{const v=$('#q').value.trim();if(v===qa)return;qa=v;shown=60;render()}; // поиск только по названию, по Enter или лупе; пустая строка сбрасывает фильтр сразу
+$('#bQ').onclick=doSearch;
+$('#bM').onclick=()=>{qm=qm==='and'?'or':'and';syncM();saveFlt();render()};syncM();
+$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doSearch()}};
+$('#q').oninput=()=>{if(!$('#q').value.trim())doSearch()};
+$('#ct').onchange=render;
+desk.onchange=render;
+$('#tw').onkeydown=e=>{ // стрелки вверх/вниз листают объявления
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();
+  const cur=selRow&&selRow.isConnected?selRow:null,
+    n=cur?(e.key==='ArrowDown'?cur.nextElementSibling:cur.previousElementSibling):$('#tb tr[data-id]');
+  if(n&&n.dataset.id){choose(n.dataset.id,true);n.focus({preventScroll:true})}
+};
+document.addEventListener('click',e=>{
+  const i=e.target.closest('.card .ph img');if(!i)return;
+  const p=i.parentElement,z=i.classList.toggle('zm');p.classList.toggle('z',z);
+  p.querySelectorAll('img').forEach(y=>{if(y!==i)y.classList.remove('zm')});
+  if(z)i.scrollIntoView({block:'nearest'});
+});
+let roF=0;new ResizeObserver(()=>{if(roF)return;roF=requestAnimationFrame(()=>{roF=0;if(!document.body.classList.contains('tbl')&&curCols&&colsNow()!==curCols)render()})}).observe($('#list'));
+addEventListener('online',()=>{render();sync()});
+addEventListener('offline',()=>{relays.forEach(r=>rs(r).ok=false);status()});
+
+(async()=>{
+  if(!window.crypto?.subtle){$('#list').append(h('p',{class:'empty'},_('Нужен защищённый адрес: откройте страницу по https:// или через localhost.')));return}
+  await initKey();arch=(await kvGet('arch'))||[];fav=(await kvGet('fav'))||[];
+  for(const s of[$('#ct'),$('#catSel')])s.append(...CATS.map(c=>h('option',{value:c},_(c))));
+  $('#ct').prepend(h('option',{value:''},_('Все разделы')));$('#ct').value='';
+  {const f=await kvGet('flt'),g=await kvGet('regs'); // прошлый раздел, регион и поиск; список регионов с релеев из прошлого сеанса
+    const bk=await kvGet('blk');
+    if(bk&&typeof bk==='object'){BLK={g:bk.g&&typeof bk.g==='object'?bk.g:{},b:bk.b&&typeof bk.b==='object'?bk.b:{}};for(const k in BLK.g)if(!(BLK.g[k]?.t>Date.now()-70*DAY))delete BLK.g[k]} // помним 70 дней: дольше релеи не помнят
+    if(Array.isArray(g))RGX=g.filter(n=>typeof n==='string'&&n.length<=40).slice(0,3000);
+    if(f&&typeof f==='object'){
+      if(CATS.includes(f.ct))$('#ct').value=f.ct;
+      if(typeof f.rg==='string')regSel=f.rg.slice(0,40);
+      if(typeof f.q==='string'&&f.q.trim())$('#q').value=qa=f.q.trim().slice(0,200);
+      if(f.m==='or')qm='or';
+    }syncM()}
+  relays=ls.get('bb.relays',null);if(!Array.isArray(relays)){const o=ls.get('bb.relay','');relays=o?[o]:DEFAULT_RELAYS.map(relUrl).filter(Boolean)} // первый запуск: стартовый список
+  const fresh=[...new Set(new URLSearchParams(location.search).getAll('relay'))].filter(u=>/^https?:\/\//i.test(u)&&!relays.includes(u));
+  if(fresh.length){ // релей из ссылки видит ваш IP и решает, что вам отдавать, поэтому добавляем только с согласия
+    if(confirm(_('Ссылка предлагает добавить релеи:\n\n')+fresh.join('\n')+_('\n\nДобавляйте только те, которым доверяете. Добавить?')))relays.push(...fresh);
+    history.replaceState(null,'',location.pathname);
+  }
+  ls.set('bb.relays',relays);
+  for(const r of(await kvGet('recs'))||ls.get('bb.recs',[])){try{add({id:r.i,b:r.b,s:r.s,o:JSON.parse(r.b),loc:r.loc??!r.p,pb:r.pb||[]})}catch{}}
+  prune();render();ready=true;setTimeout(gcThumbs,2e4);(function loop(){if(!document.hidden)sync();setTimeout(loop,25e3+Math.random()*15e3)})();
+  document.onvisibilitychange=()=>{if(!document.hidden)sync()};
+})();
+</script>
+</body>
+</html>
