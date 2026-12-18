@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка релеев</title>
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#181c28;--line:#2a3042;--text:#e6e8ee;--mute:#8d94a8;--lamp:#f0b45b;--ok:#4cc38a;--warn:#f0b45b;--bad:#e5534b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:1.3rem}p{margin:6px 0}.mute{color:var(--mute);font-size:.9rem}
+textarea,input{width:100%;font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.btn{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+.btn.main{background:var(--lamp);border-color:var(--lamp);color:#1a1405;font-weight:600}.btn:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.hd{display:flex;gap:10px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}.url{overflow-wrap:anywhere;font-weight:600}
+.badge{padding:2px 10px;border-radius:99px;font-size:.85rem;font-weight:600;color:#10131c}
+.good{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}.run{background:var(--mute)}
+.chk{display:grid;grid-template-columns:22px 1fr;gap:2px 6px;padding:5px 0;border-top:1px solid var(--line)}
+.chk b{text-align:center}.chk .t0{color:var(--ok)}.chk .t1{color:var(--warn)}.chk .t2{color:var(--bad)}
+.fx{grid-column:2;color:var(--mute);font-size:.88rem}
+pre{background:#0c0f17;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-size:.85rem;max-height:240px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lang{font:inherit;font-size:.8rem;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer;flex:none}.lang:hover{color:var(--text)}
+label.k{display:flex;gap:8px;align-items:center}label.k input{width:auto}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1 data-i="title"></h1><button class="lang" id="lang" title="Language / Язык"></button></div>
+<p class="mute" data-i="intro"></p>
+<textarea id="urls" rows="4" placeholder="https://example.com/board/relay.php"></textarea>
+<label class="mute"><span data-i="words"></span>
+<textarea id="words" rows="3"></textarea></label>
+<div class="row">
+  <button class="btn main" id="go" data-i="go"></button>
+  <label class="k mute"><input type="checkbox" id="burst" checked><span data-i="burst"></span></label>
+</div>
+<div id="out"></div>
+<div class="card" id="pub" hidden>
+  <div class="hd"><b data-i="pubT"></b><span class="mute" id="pubn"></span></div>
+  <p class="mute" data-i="pubP"></p>
+  <label class="mute"><span data-i="board"></span><input id="board" placeholder="https://example.com/board/"></label>
+  <div class="row"><button class="btn" id="bJson" data-i="bJson"></button><button class="btn" id="bLink" data-i="bLink"></button></div>
+  <pre id="pre"></pre>
+</div>
+</main>
+<script src="relaycheck.js"></script>
+<script>
+const $=s=>document.querySelector(s),ICON=['✓','!','✗'];
+const T={
+ru:{title:'Проверка релеев',intro:'Вставьте адреса relay.php, по одному в строке. Страница отправит на каждый тестовые записи и фото (одноразовым ключом, на доске их не видно) и покажет, что релей делает неправильно. Все проверки идут из вашего браузера.',
+ words:'Блоклист для проверки (основы слов, по одной в строке, как в blocklist.txt релея; пусто — проверка пропускается). Релей должен отвергать эти слова, в том числе записанные латиницей, с невидимыми символами и точками. Проверяются 2 случайных слова за запуск.',
+ wordsPh:'основа\nещё одна основа',go:'Проверить',burst:'Проверять лимиты запросов (около 200 быстрых запросов к каждому релею)',
+ pubT:'Список годных релеев',pubP:'Это результат одной проверки. Для публичного списка запускайте relay-watch.js по расписанию: он учитывает стабильность за несколько запусков.',
+ board:'Адрес вашей доски (index.html), чтобы собрать ссылку для пользователей',bJson:'Скачать relays.json',bLink:'Копировать ссылку для пользователей',copied:'Скопировано',link:'Ссылка:',
+ good:'Годен',warn:'Есть замечания',bad:'Не годен',run:'Проверяю…',fix:'Что делать: ',err:'Ошибка: ',ok:(n,m)=>'Годных: '+n+' из '+m,htmlLang:'ru'},
+en:{title:'Relay checker',intro:'Paste relay.php addresses, one per line. The page sends test records and photos to each one (signed with a throwaway key, invisible on the board) and shows what the relay does wrong. All checks run from your browser.',
+ words:'Blocklist to test (word stems, one per line, as in the relay’s blocklist.txt; empty — the check is skipped). The relay must reject these words, including ones written with Latin lookalikes, invisible characters and dots. 2 random words are tested per run.',
+ wordsPh:'stem\nanother stem',go:'Check',burst:'Test rate limits (about 200 rapid requests to each relay)',
+ pubT:'List of good relays',pubP:'This is the result of a single check. For a public list, run relay-watch.js on a schedule: it takes stability over several runs into account.',
+ board:'Your board address (index.html), to build a link for users',bJson:'Download relays.json',bLink:'Copy link for users',copied:'Copied',link:'Link:',
+ good:'Good',warn:'Has issues',bad:'Not good',run:'Checking…',fix:'What to do: ',err:'Error: ',ok:(n,m)=>'Good: '+n+' of '+m,htmlLang:'en'}
+};
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+let lang=localStorage.getItem('rc.lang')||(/^(ru|uk|be)/i.test(navigator.language||'')?'ru':'en'),good=[],total=0,cards=[];
+const t=k=>T[lang][k];
+// текст проверки на выбранном языке: у каждой проверки есть русский вариант и английский (c.en)
+const txt=c=>lang==='en'&&c.en?c.en:{name:c.name,detail:c.detail,fix:c.fix};
+function line(c){ // c.ok: true — пройдено; иначе критично или замечание
+  const k=c.ok?0:c.level==='crit'?2:1,d=h('div','chk'),x=txt(c);
+  d.append(h('b','t'+k,ICON[k]),h('div','',x.name));
+  if(!c.ok){if(x.detail)d.append(h('div','fx',x.detail));if(x.fix)d.append(h('div','fx',t('fix')+x.fix))}
+  return d;
+}
+function draw(cd){ // перерисовать карточку: во время проверки по порядку, после неё — сначала проблемы
+  const bd=cd.bd,box=cd.box,cs=cd.checks;
+  bd.className='badge '+(cd.verdict||'run');bd.textContent=t(cd.verdict||'run');
+  box.replaceChildren(...(cd.verdict?[...cs.filter(c=>!c.ok),...cs.filter(c=>c.ok)]:cs).map(line));
+}
+function pubText(){$('#pubn').textContent=t('ok')(good.length,total)}
+function applyLang(){
+  document.documentElement.lang=t('htmlLang');document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  $('#words').placeholder=t('wordsPh');$('#lang').textContent=lang==='en'?'RU':'EN';
+  cards.forEach(draw);if(!$('#pub').hidden)pubText();
+}
+$('#lang').onclick=()=>{lang=lang==='en'?'ru':'en';localStorage.setItem('rc.lang',lang);applyLang()};
+$('#urls').value=localStorage.getItem('rc.urls')||'';$('#board').value=localStorage.getItem('rc.board')||'';$('#words').value=localStorage.getItem('rc.words')||'';
+async function check(u){
+  const card=h('div','card'),hd=h('div','hd'),url=h('span','url',u),bd=h('span','badge run'),box=h('div'),cd={bd,box,checks:[],verdict:null};
+  hd.append(url,bd);card.append(hd,box);$('#out').append(card);cards.push(cd);draw(cd);
+  const r=await RelayCheck.run(u,{burst:$('#burst').checked,blockWords:RelayCheck.blockWords($('#words').value)},c=>{cd.checks.push(c);draw(cd)});
+  cd.checks=r.checks;cd.verdict=r.verdict;draw(cd);
+  return r;
+}
+$('#go').onclick=async()=>{
+  const urls=[...new Set($('#urls').value.split(/\s+/).filter(u=>/^https?:\/\//i.test(u)))];if(!urls.length)return;
+  localStorage.setItem('rc.urls',$('#urls').value);localStorage.setItem('rc.words',$('#words').value);$('#go').disabled=true;$('#out').replaceChildren();$('#pub').hidden=true;good=[];cards=[];total=urls.length;
+  for(const u of urls){try{const r=await check(u);if(r.verdict==='good')good.push(r)}catch(e){$('#out').append(h('div','card',t('err')+e.message))}}
+  const j=JSON.stringify({updated:new Date().toISOString(),relays:good.map(r=>({url:r.url,checked:r.at}))},null,1);
+  $('#pre').textContent=j;pubText();$('#pub').hidden=false;$('#go').disabled=false;
+};
+$('#bJson').onclick=()=>{const a=h('a');a.href=URL.createObjectURL(new Blob([$('#pre').textContent],{type:'application/json'}));a.download='relays.json';a.click()};
+$('#bLink').onclick=async()=>{
+  const b=$('#board').value.trim();if(!b)return $('#board').focus();localStorage.setItem('rc.board',b);
+  const u=b+(b.includes('?')?'&':'?')+good.map(r=>'relay='+encodeURIComponent(r.url)).join('&');
+  try{await navigator.clipboard.writeText(u);$('#bLink').textContent=t('copied')}catch{prompt(t('link'),u)}
+};
+applyLang();
+</script>
+</body>
+</html>
